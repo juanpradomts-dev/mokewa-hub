@@ -778,10 +778,14 @@ textarea[aria-invalid="true"] {
   --papel: rgb(255 255 255 / 0.05);
   --linea: rgb(255 255 255 / 0.14);
   margin-top: 40px;
-  background: var(--vino-osc);
+  background:
+    conic-gradient(rgb(255 255 255 / 0.025) 25%, transparent 0 50%, rgb(255 255 255 / 0.025) 0 75%, transparent 0) 0 0 / 56px 56px,
+    var(--vino-osc);
   color: #fde7d1;
-  padding: 22px 0 18px;
-  font-size: 0.9rem;
+  padding: 44px 0 18px;
+  font-size: 0.92rem;
+  border-top: 6px solid transparent;
+  border-image: repeating-linear-gradient(90deg, var(--oro) 0 12px, #1a1714 12px 24px) 6; /* fila de casillas, como el eje de la historia */
 }
 /* En celular el botón flotante de WhatsApp queda sobre el pie: el final del pie le deja su espacio */
 @media (max-width: 719px) {
@@ -792,45 +796,101 @@ textarea[aria-invalid="true"] {
 .pie a {
   color: #fff;
 }
-/* Pie compacto: marca a la izquierda, enlaces en una fila que se parte si no cabe */
-.pie-fila {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 28px;
+/* Pie en tres columnas (una sola en celular): el club, sus páginas y cómo llegar */
+.pie-grid {
+  display: grid;
+  gap: 28px 40px;
+}
+@media (min-width: 760px) {
+  .pie-grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
 }
 .pie-marca {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: #fff;
+  text-decoration: none;
+}
+.pie-marca > span {
+  display: grid;
+  line-height: 1.15;
 }
 .pie-marca strong {
   font-family: var(--titulo);
   font-stretch: 84%;
   font-weight: 800;
-  font-size: 1.05rem;
+  font-size: 1.3rem;
   color: #fff;
 }
-.pie-marca span {
+.pie-marca strong + span {
   color: var(--suave);
-  font-size: 0.84rem;
+  font-size: 0.86rem;
+}
+.pie-texto {
+  max-width: 38ch;
+  margin: 12px 0 10px;
+  color: var(--suave);
+  line-height: 1.55;
+}
+.pie-titulo {
+  margin: 0 0 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ambar);
+}
+.pie-sede {
+  margin: 0 0 2px;
+  color: #fff;
+  font-weight: 600;
 }
 .pie-nav {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
+  display: grid;
 }
 .pie-nav a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px; /* objetivo táctil cómodo en celular */
+  min-height: 40px; /* objetivo táctil cómodo en celular */
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.pie-nav a:hover,
+.pie-nav a:focus-visible {
+  color: var(--ambar);
+  text-decoration: underline;
   text-underline-offset: 4px;
+}
+.pie-base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  margin-top: 30px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+  font-size: 0.82rem;
+  color: var(--suave);
+}
+.pie-base p {
+  margin: 0;
+}
+.pie-base a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--suave);
+  text-underline-offset: 4px;
+}
+.pie-base a:hover {
+  color: #fff;
 }
 .pie .legal {
   margin: 14px 0 0;

@@ -28,9 +28,14 @@ const conSede = !!lugar || !esProduccion;
 
         <div class:list={["accesos", { solo: !conSede }]}>
           <article class="acceso" data-aparece style="--i:0">
+            <!-- Ícono según el canal: sobre si hay correo; si no, globo de chat (Facebook o WhatsApp) -->
             <span class="portada portada-correo" aria-hidden="true">
               <span class="acceso-ico">
-                <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M3 5.5h18v13H3z M3.5 6l8.5 7 8.5-7"></path></svg>
+                {canal === "correo" ? (
+                  <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M3 5.5h18v13H3z M3.5 6l8.5 7 8.5-7"></path></svg>
+                ) : (
+                  <svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M4 5h16v11h-9l-5 4v-4H4z M8 9.5h8 M8 12.5h5"></path></svg>
+                )}
               </span>
             </span>
             <h2 data-titulo-canal>{TITULO[canal]}</h2>

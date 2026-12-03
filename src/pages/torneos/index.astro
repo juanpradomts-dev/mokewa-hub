@@ -5,16 +5,33 @@ import Base from "../../layouts/Base.astro";
 import Dato from "../../components/Dato.astro";
 import FotoTorneo from "../../components/FotoTorneo.astro";
 import presenciales from "../../data/torneos-presenciales.json";
+import historia from "../../data/historia.json";
+import { svgPieza } from "../../lib/piezas.js";
 import BotonContacto from "../../components/BotonContacto.astro";
 import { valor, esProduccion } from "../../lib/contenido.js";
 import { hayBaseDeDatos } from "../../lib/backend.js";
 const enLinea = !esProduccion || hayBaseDeDatos;
+const CORONA = svgPieza("dama", "oscuro");
 
 const b = import.meta.env.BASE_URL.replace(/\/$/, "");
 // El Torneo de Verano 2027 es un ejemplo hasta que el club confirma su fecha. En producción, sin fecha, no se publica.
 const veranoReal = !!valor("verano_fecha");
 const mostrarVerano = veranoReal || !esProduccion;
 const realizados = [...presenciales.torneos].sort((a, c) => c.fecha.localeCompare(a.fecha));
+// Archivo de torneos presenciales del club (lo más reciente primero). Nombres retirados por las familias: fuera.
+const ocultos = new Set<string>(historia.ocultar ?? []);
+const archivo = [...historia.torneos]
+  .sort((x, y) => y.fecha.localeCompare(x.fecha))
+  .map((e) => ({
+    anio: e.fecha.slice(0, 4),
+    mes: e.fecha_texto.replace(/ de \d{4}$/, ""),
+    torneo: e.torneo,
+    rating: /\bIRT\b|FIDE/.test(e.torneo), // IRT = válido para el rating FIDE
+    campeones: e.campeones.filter((c) => !ocultos.has(c.nombre)),
+    fuentes: e.fuentes.filter((f) => /^https:\/\//.test(f)),
+  }));
+const archivoDesde = archivo.at(-1)?.anio;
+const archivoHasta = archivo[0]?.anio;
 ---
 
 <Base titulo="Torneos" seccion="torneos" descripcion="Torneos presenciales del Ajedrez Club Mokewa en Moquegua: inscripción en línea, fotos y resultados.">
@@ -77,8 +94,45 @@ const realizados = [...presenciales.torneos].sort((a, c) => c.fecha.localeCompar
           </article>
         ))}
       </div>
+
+      <!-- Archivo: todos los torneos presenciales organizados por el club, con su campeón y sus resultados
+           públicos (src/data/historia.json, de Chess-Results). Lo más reciente primero. -->
+      <div class="archivo-cabeza">
+        <h3 class="h-archivo">Archivo del club</h3>
+        <p>{archivo.length} torneos organizados entre {archivoDesde} y {archivoHasta}, con sus resultados oficiales.</p>
+      </div>
+      <ol class="archivo" reversed>
+        {archivo.map((e) => (
+          <li class="archivo-fila">
+            <span class="archivo-fecha"><span class="archivo-mes">{e.mes}</span> {e.anio}</span>
+            <span class="archivo-torneo">
+              <strong>{e.torneo}</strong>
+              {e.rating && <span class="archivo-sello">Rating FIDE</span>}
+            </span>
+            <span class="archivo-campeones">
+              {e.campeones.length > 0 ? e.campeones.map((c) => (
+                <span class="archivo-campeon"><span class="archivo-corona" aria-hidden="true" set:html={CORONA} /><span class="visually-hidden">Campeón{c.categoria ? ` ${c.categoria}` : ""}: </span>{c.nombre}{c.categoria && <small aria-hidden="true">{c.categoria}</small>}</span>
+              )) : <span class="archivo-sin">—</span>}
+            </span>
+            <span class="archivo-enlaces">
+              {e.fuentes.length === 1 ? (
+                <a href={e.fuentes[0]} rel="noopener" target="_blank" aria-label={`Resultados de ${e.torneo} en Chess-Results`}>Resultados <span aria-hidden="true">↗</span></a>
+              ) : (
+                <>
+                  <span class="archivo-partes">Resultados</span>
+                  <span class="archivo-numeros">
+                    {e.fuentes.map((f, i) => (
+                      <a href={f} rel="noopener" target="_blank" aria-label={`Resultados de ${e.torneo}, parte ${i + 1} de ${e.fuentes.length}, en Chess-Results`}>{i + 1}</a>
+                    ))}
+                  </span>
+                </>
+              )}
+            </span>
+          </li>
+        ))}
+      </ol>
       <p class="nota nota-torneos">
-        Los campeones de cada torneo del club están en <a href={`${b}/el-club/#historia`}>Nuestra historia</a>. ¿Buscas los torneos en línea? Están en <a href={`${b}/el-club/#comunidad`}>El Club · Comunidad</a>.
+        Fuente: clasificaciones públicas de cada torneo en Chess-Results; de cada campeón se muestra el nombre y la inicial del apellido. Recorre la historia completa en <a href={`${b}/el-club/#historia`}>Nuestra historia</a>. ¿Buscas los torneos en línea? Están en <a href={`${b}/el-club/#comunidad`}>El Club · Comunidad</a>.
       </p>
     </div>
   </section>
@@ -240,5 +294,195 @@ const realizados = [...presenciales.torneos].sort((a, c) => c.fecha.localeCompar
   }
   .sin-proximos p {
     margin: 0;
+  }
+
+  /* ---------- Archivo del club: una fila por torneo ---------- */
+  .archivo-cabeza {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 20px;
+    margin: 44px 0 12px;
+  }
+  .archivo-cabeza p {
+    margin: 0;
+    color: var(--suave);
+  }
+  .h-archivo {
+    margin: 0;
+    font-size: clamp(1.25rem, 3.4vw, 1.5rem);
+  }
+  .archivo {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-radius: var(--radio);
+    border: 1px solid var(--linea);
+    background: var(--papel);
+    box-shadow: var(--sombra);
+    overflow: hidden;
+  }
+  .archivo-fila {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 16px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--linea);
+    transition: background-color 0.2s;
+  }
+  .archivo-fila:first-child {
+    border-top: 0;
+  }
+  .archivo-fila:hover {
+    background: var(--crema);
+  }
+  .archivo-fecha {
+    grid-column: 1 / -1;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--suave);
+    font-variant-numeric: tabular-nums;
+  }
+  .archivo-torneo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+  .archivo-torneo strong {
+    font-family: var(--titulo);
+    font-stretch: var(--angosto, 86%);
+    font-weight: 800;
+    font-size: 1.05rem;
+    line-height: 1.2;
+  }
+  .archivo-sello {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--durazno);
+    color: #7a3606;
+  }
+  .archivo-campeones {
+    grid-column: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .archivo-campeon {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 3px 10px 3px 6px;
+    border-radius: 999px;
+    background: var(--crema);
+    border: 1px solid #f7c08a;
+    font-size: 0.88rem;
+    font-weight: 650;
+  }
+  .archivo-corona {
+    display: inline-grid;
+    align-self: center;
+    width: 18px;
+    height: 18px;
+  }
+  .archivo-corona :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+  .archivo-campeon small {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--suave);
+  }
+  .archivo-sin {
+    color: var(--suave);
+  }
+  .archivo-enlaces {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+  }
+  .archivo-enlaces a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 40px;
+    font-size: 0.88rem;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .archivo-partes {
+    font-size: 0.8rem;
+    font-weight: 650;
+    color: var(--suave);
+  }
+  .archivo-numeros {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+    max-width: 170px;
+  }
+  .archivo-numeros a {
+    display: inline-grid;
+    place-items: center;
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--linea);
+    background: var(--fondo);
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+  .archivo-numeros a:hover {
+    background: var(--durazno);
+    border-color: #f7c08a;
+  }
+  /* Escritorio: fecha | torneo y campeones | resultados, en columnas alineadas */
+  @media (min-width: 820px) {
+    .archivo-fila {
+      grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr) auto;
+      align-items: center;
+      padding: 12px 22px;
+    }
+    .archivo-fecha,
+    .archivo-campeones,
+    .archivo-enlaces {
+      grid-column: auto;
+      grid-row: auto;
+    }
+  }
+  /* Celular: los enlaces bajan a su propia fila */
+  @media (max-width: 520px) {
+    .archivo-fila {
+      grid-template-columns: 1fr;
+    }
+    .archivo-enlaces {
+      grid-column: 1;
+      grid-row: auto;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 6px 12px;
+    }
+    .archivo-numeros {
+      justify-content: flex-start;
+      max-width: none;
+    }
   }
 </style>
