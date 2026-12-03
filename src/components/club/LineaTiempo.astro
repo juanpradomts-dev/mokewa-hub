@@ -126,6 +126,7 @@ const json = JSON.stringify(datos).replace(/</g, "\\u003c");
       if (texto) e.textContent = texto;
       return e;
     };
+    const MUCHOS = 2;
     const plural = (k: number, uno: string, varios: string) => `${k} ${k === 1 ? uno : varios}`;
     const limitar = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
     const suave = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
@@ -135,7 +136,8 @@ const json = JSON.stringify(datos).replace(/</g, "\\u003c");
     lienzo.append(lista);
     const puntos: HTMLElement[] = [];
     const tarjetas = datos.map((e, k) => {
-      const li = el("li", `tl-tarjeta ${k % 2 ? "abajo" : "arriba"}${e.campeones.length ? "" : " hito"}`);
+      // Con 2 o más campeones la tarjeta se ensancha y sus medallas se compactan: así no estira la línea
+      const li = el("li", `tl-tarjeta ${k % 2 ? "abajo" : "arriba"}${e.campeones.length ? "" : " hito"}${e.campeones.length >= MUCHOS ? " muchos" : ""}`);
       const cabeza = el("div", "tl-cabeza");
       cabeza.append(el("span", "tl-cuando", `${e.mes} ${e.anio}`));
       if (e.rating) cabeza.append(el("span", "tl-sello", "Rating FIDE"));
@@ -199,7 +201,10 @@ const json = JSON.stringify(datos).replace(/</g, "\\u003c");
       // Medio ancho de pantalla en cada extremo: el primer y el último torneo pueden quedar al centro.
       const margen = Math.max(angosto ? 40 : 90, pista.clientWidth / 2);
       const rama = angosto ? 46 : 58;
-      tarjetas.forEach((t) => (t.style.width = `${ancho}px`));
+      // Las tarjetas «muchos» crecen solo hacia la derecha (la rama sigue saliendo del mismo punto);
+      // el vecino del mismo lado está a dos pasos, así que no se tocan.
+      const extra = angosto ? 40 : 80;
+      tarjetas.forEach((t) => (t.style.width = `${t.classList.contains("muchos") ? ancho + extra : ancho}px`));
       const altoArriba = Math.max(...tarjetas.filter((_, k) => k % 2 === 0).map((t) => t.offsetHeight));
       const altoAbajo = Math.max(...tarjetas.filter((_, k) => k % 2 === 1).map((t) => t.offsetHeight));
       yEje = 24 + altoArriba + rama;
@@ -1022,11 +1027,30 @@ const json = JSON.stringify(datos).replace(/</g, "\\u003c");
   .tl-lienzo :global(.tl-medalla[aria-pressed="true"] .tl-cat) {
     color: #f7c08a;
   }
+  /* Tarjetas con varios campeones: medallas más chicas, en filas de dos o tres */
+  .tl-lienzo :global(.tl-tarjeta.muchos .tl-medallas) {
+    gap: 6px;
+  }
+  .tl-lienzo :global(.tl-tarjeta.muchos .tl-medalla) {
+    min-height: 36px;
+    gap: 6px;
+    padding: 2px 9px 2px 3px;
+  }
+  .tl-lienzo :global(.tl-tarjeta.muchos .tl-corona) {
+    width: 24px;
+    height: 24px;
+  }
+  .tl-lienzo :global(.tl-tarjeta.muchos .tl-nombre) {
+    font-size: 0.86rem;
+  }
+  .tl-lienzo :global(.tl-tarjeta.muchos .tl-cat) {
+    font-size: 0.72rem;
+  }
   .tl-lienzo :global(.tl-fuente) {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    margin-top: 8px;
+    min-height: 40px;
+    margin-top: 4px;
     font-size: 0.84rem;
     font-weight: 650;
   }
