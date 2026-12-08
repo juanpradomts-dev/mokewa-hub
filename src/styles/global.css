@@ -1196,3 +1196,147 @@ input[type="file"]::file-selector-button:hover {
 [data-fuera] * {
   animation-play-state: paused !important;
 }
+
+/* =====================================================================
+   Capa «Cartel de torneo» (8-dic-2026, aprobada por JP; diseño en ../propuesta-cartel/DESIGN.md).
+   Lleva a toda la web el lenguaje de la portada: papel cálido, tinta negra, naranja en bloques,
+   bordes de 2 px, esquinas rectas y sombra dura. Va al final para mandar sobre lo anterior.
+   ===================================================================== */
+:root {
+  --fondo: #fbf7f1;
+  --tinta: #141211;
+  --suave: #5a4a3c;
+  --casilla: #f3ebe0;
+  --durazno: #f3ebe0;
+  --radio: 0px;
+  --sombra: 4px 4px 0 #141211;
+  --borde-cartel: 2px solid #141211;
+}
+:focus-visible {
+  outline-color: #141211;
+  border-radius: 0;
+}
+h1 {
+  font-weight: 900;
+  font-stretch: 66%;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+h2 {
+  font-weight: 850;
+  font-stretch: 72%;
+  letter-spacing: -0.015em;
+  line-height: 0.98;
+}
+
+/* Botones */
+.boton {
+  border: var(--borde-cartel);
+  border-radius: 0;
+  box-shadow: var(--sombra);
+  font-stretch: 95%;
+  transition:
+    transform 120ms var(--curva),
+    box-shadow 120ms var(--curva),
+    background-color 120ms var(--curva);
+}
+.boton:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 #141211;
+}
+.boton:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 #141211;
+}
+.boton-primario,
+.boton-primario:hover {
+  background: #141211;
+  color: #fbf7f1;
+  border-color: #141211;
+}
+.boton-secundario,
+.boton-secundario:hover {
+  background: #fbf7f1;
+  color: #141211;
+  border-color: #141211;
+}
+
+/* Tarjetas y tablas */
+.tarjeta {
+  border: var(--borde-cartel);
+  border-radius: 0;
+  box-shadow: var(--sombra);
+}
+.tabla-envoltura {
+  border: var(--borde-cartel);
+  border-radius: 0;
+}
+
+/* Antetítulo: etiqueta de afiche, en tinta */
+.antetitulo {
+  color: #141211;
+  font-stretch: 112%;
+  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+}
+.antetitulo::before {
+  background: conic-gradient(#141211 25%, #f28a1e 0 50%, #141211 0 75%, #f28a1e 0);
+}
+
+/* Secciones de color */
+.seccion-durazno,
+.tinte {
+  background: #f3ebe0;
+}
+
+/* Cabecera del sitio */
+.cabecera {
+  background: #fbf7f1;
+  backdrop-filter: none;
+  border-bottom: var(--borde-cartel);
+}
+.nav a[aria-current="page"] {
+  background: #f28a1e;
+  color: #141211;
+  border-radius: 0;
+}
+.boton-menu {
+  border: var(--borde-cartel);
+  border-radius: 0;
+  background: #fbf7f1;
+}
+
+/* Cabecera de cada página interior: banda de afiche naranja */
+body main > .seccion.cabeza:first-child,
+body main > .seccion.club-cabeza:first-child {
+  --suave: #2a1a0e; /* texto secundario sobre naranja: 9,9:1 */
+  background: #f28a1e;
+  border-bottom: var(--borde-cartel);
+  padding-block: clamp(48px, 7vw, 96px);
+}
+body main > .seccion.cabeza:first-child h1,
+body main > .seccion.club-cabeza:first-child h1 {
+  font-size: clamp(3rem, 8vw, 6.4rem);
+  color: #141211;
+}
+body main > .seccion.cabeza:first-child .bajada,
+body main > .seccion.club-cabeza:first-child .bajada {
+  color: #2a1a0e;
+}
+
+/* Pie: tinta lisa */
+.pie {
+  background: #141211;
+  color: #e9dfd2;
+  border-top: var(--borde-cartel);
+  border-image: none;
+}
+.pie-titulo {
+  color: #f28a1e;
+}
+
+/* Botón flotante de WhatsApp con el borde y la sombra del cartel */
+.wsp-boton {
+  border: var(--borde-cartel);
+  box-shadow: var(--sombra);
+}
