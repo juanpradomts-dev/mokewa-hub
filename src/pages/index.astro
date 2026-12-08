@@ -19,10 +19,13 @@ import historia from "../data/historia.json";
 const b = import.meta.env.BASE_URL.replace(/\/$/, "");
 const t = club.totales;
 const anioActual = Number(club.actualizado_en.slice(0, 4));
-const anios = anioActual - t.desde; // desde el primer torneo online registrado (cota inferior)
+// Años desde el primer torneo PRESENCIAL de la historia (no el primero online de Lichess): misma base que Torneos.
+const primerAnio = Math.min(...historia.torneos.map((e) => Number(e.fecha.slice(0, 4))));
+const anios = anioActual - primerAnio;
 const mapa = valor("mapa");
-// Cifras de la historia presencial (Chess-Results), redondeadas: la web habla en general.
-const torneosPresenciales = historia.torneos.reduce((n, e) => n + e.fuentes.length, 0);
+// Cifras de la historia presencial (Chess-Results). Se cuentan torneos, no categorías ni fechas sueltas,
+// para que la portada diga lo mismo que el «Archivo del club» de Torneos.
+const torneosPresenciales = historia.torneos.length;
 const campeones = new Set(historia.torneos.flatMap((e) => e.campeones.map((c) => c.nombre)).filter((n) => !n.startsWith("Equipo"))).size;
 const redondeo = (n: number) => (n >= 20 ? `+${Math.floor(n / 10) * 10}` : String(n));
 // Prueba social real: los tres últimos campeones distintos (sin equipos ni nombres retirados)

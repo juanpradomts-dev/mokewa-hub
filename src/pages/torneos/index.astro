@@ -17,6 +17,7 @@ const b = import.meta.env.BASE_URL.replace(/\/$/, "");
 // El Torneo de Verano 2027 es un ejemplo hasta que el club confirma su fecha. En producción, sin fecha, no se publica.
 const veranoReal = !!valor("verano_fecha");
 const mostrarVerano = veranoReal || !esProduccion;
+const PROMESA = "Inscríbete en línea a los próximos torneos y revive los que ya jugamos.";
 const realizados = [...presenciales.torneos].sort((a, c) => c.fecha.localeCompare(a.fecha));
 // Archivo de torneos presenciales del club (lo más reciente primero). Nombres retirados por las familias: fuera.
 const ocultos = new Set<string>(historia.ocultar ?? []);
@@ -39,7 +40,8 @@ const archivoHasta = archivo[0]?.anio;
     <div class="contenedor">
       <p class="antetitulo">Torneos presenciales</p>
       <h1>Torneos del club</h1>
-      <p class="bajada">{enLinea ? "Inscríbete en línea a los próximos torneos y revive los que ya jugamos." : "Los próximos torneos del club y los que ya jugamos."}</p>
+      <!-- La inscripción en línea solo se promete cuando hay un torneo abierto (el script la activa si el panel publica uno). -->
+      <p class="bajada" id="bajada-torneos" data-promesa={enLinea ? PROMESA : undefined}>{enLinea && mostrarVerano ? PROMESA : "Los próximos torneos del club y los que ya jugamos."}</p>
     </div>
   </section>
 
@@ -159,7 +161,10 @@ const archivoHasta = archivo[0]?.anio;
   const proximos = document.getElementById("proximos")!;
   function pintarPanel() {
     proximos.querySelectorAll("[data-del-panel]").forEach((n) => n.remove());
-    for (const t of todosLosTorneos().filter((t: any) => !t.ejemplo && t.modalidad !== "Online")) {
+    const abiertos = todosLosTorneos().filter((t: any) => !t.ejemplo && t.modalidad !== "Online");
+    const bajada = document.getElementById("bajada-torneos");
+    if (bajada?.dataset.promesa && abiertos.length) bajada.textContent = bajada.dataset.promesa;
+    for (const t of abiertos) {
       const n = listaPublica(t.id).length;
       const art = document.createElement("article");
       art.className = "tarjeta torneo";

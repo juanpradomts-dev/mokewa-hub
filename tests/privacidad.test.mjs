@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { calcular } from "../scripts/estadisticas.mjs";
 import { enmascarar, tieneDigitosSensibles, RESERVADO } from "../src/lib/jugadores.js";
-import { enlaceContacto, numeroWhatsapp, FACEBOOK } from "../src/lib/contacto.js";
+import { enlaceContacto, numeroWhatsapp, MESSENGER } from "../src/lib/contacto.js";
 
 const leer = async (f) => readFile(new URL(f, import.meta.url), "utf8");
 const leerNdjson = async (f) => (await leer(f)).split("\n").filter(Boolean).map((l) => JSON.parse(l));
@@ -97,10 +97,11 @@ test("ocultos: no aparecen en listados pero siguen contando", () => {
   assert.equal(club.records.mas_torneos.sensible, true);
 });
 
-test("contacto: sin número dice «Enviar mensaje» y abre Facebook; con número, WhatsApp", () => {
+test("contacto: sin número dice «Enviar mensaje» y abre Messenger del club (no el muro); con número, WhatsApp", () => {
   const sin = enlaceContacto(null, "Hola");
   assert.equal(sin.tipo, "facebook");
-  assert.equal(sin.href, FACEBOOK);
+  assert.equal(sin.href, MESSENGER);
+  assert.match(sin.href, /^https:\/\/m\.me\//);
   assert.equal(sin.texto, "Enviar mensaje");
   assert.doesNotMatch(sin.texto + sin.aria, /whatsapp/i);
   assert.equal(enlaceContacto("12345", "Hola").tipo, "facebook");
