@@ -52,8 +52,8 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
           </div>
           <div class="ficha">
             <dl class="ficha-lista" aria-label="El club en cifras">
-              <div><dt>Torneos presenciales</dt><dd>{torneosPresenciales}</dd></div>
-              <div><dt>Campeones</dt><dd>{campeones}</dd></div>
+              <div><dt>Torneos presenciales</dt><dd data-cuenta={torneosPresenciales}>{torneosPresenciales}</dd></div>
+              <div><dt>Campeones</dt><dd data-cuenta={campeones}>{campeones}</dd></div>
               <div><dt>Primer torneo</dt><dd>{primerAnio}</dd></div>
             </dl>
             <p class="ficha-pie">Resultados oficiales en <a href="https://chess-results.com/" rel="noopener" target="_blank">Chess-Results</a></p>
@@ -106,9 +106,20 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
           <h2 id="h-academia" class="h2">Clases para empezar<br />y para competir</h2>
           <a class="enlace-flecha" href={`${b}/academia/`}>Ver la academia →</a>
         </div>
-        <ul class="entradas">
+        <!-- ¿Por dónde empezar?: dos preguntas eligen el nivel y lo resaltan (solo con JS; sin JS se ven los tres) -->
+        <div class="elegir" data-elegir hidden>
+          <p class="etiqueta">¿Por dónde empezar?</p>
+          <p class="elegir-pregunta" data-pregunta>¿Ya sabe mover las piezas?</p>
+          <div class="elegir-opciones" data-opciones>
+            <button type="button" class="opcion" data-r="si">Sí</button>
+            <button type="button" class="opcion" data-r="no">No, empieza desde cero</button>
+          </div>
+          <p class="elegir-resultado" data-resultado aria-live="polite"></p>
+          <button type="button" class="elegir-otra" data-reiniciar hidden>Volver a empezar</button>
+        </div>
+        <ul class="entradas" data-entradas>
           {NIVELES.map((n, i) => (
-            <li class="entrada" id={n.id}>
+            <li class="entrada" id={n.id} data-nivel={n.id} data-nombre={n.nombre} data-para={n.para}>
               <div class="talon">
                 <span class="numero">{String(i + 1).padStart(2, "0")}</span>
                 <span class="talon-pieza" aria-hidden="true" set:html={PIEZA_NIVEL[n.id]} />
@@ -223,6 +234,79 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
 </Base>
 
 <script>
+  // Cifras que cuentan: suben desde 0 al cargar (el valor real ya está en el HTML; sin JS no cambia nada)
+  for (const dd of document.querySelectorAll<HTMLElement>("[data-cuenta]")) {
+    const fin = Number(dd.dataset.cuenta);
+    const t0 = performance.now();
+    const paso = (t: number) => {
+      const k = Math.min(1, (t - t0) / 900);
+      dd.textContent = String(Math.round(fin * (1 - (1 - k) ** 3)));
+      if (k < 1) requestAnimationFrame(paso);
+    };
+    dd.textContent = "0";
+    requestAnimationFrame(paso);
+    setTimeout(() => (dd.textContent = String(fin)), 1000); // por si la pestaña estaba en segundo plano
+  }
+
+  // El sello se vuelve a estampar al pasar el mouse o tocarlo
+  const sello = document.querySelector<SVGElement>(".sello");
+  const estampar = () => {
+    if (!sello) return;
+    sello.classList.remove("estampa");
+    void sello.getBoundingClientRect();
+    sello.classList.add("estampa");
+  };
+  sello?.addEventListener("pointerenter", estampar);
+  sello?.addEventListener("pointerdown", estampar);
+
+  // ¿Por dónde empezar?: Sí/No → (Sí) ¿compite? → nivel recomendado, resaltado entre las tres entradas
+  const guia = document.querySelector<HTMLElement>("[data-elegir]");
+  const lista = document.querySelector<HTMLElement>("[data-entradas]");
+  if (guia && lista) {
+    guia.hidden = false;
+    const pregunta = guia.querySelector<HTMLElement>("[data-pregunta]")!;
+    const opciones = guia.querySelector<HTMLElement>("[data-opciones]")!;
+    const resultado = guia.querySelector<HTMLElement>("[data-resultado]")!;
+    const reiniciar = guia.querySelector<HTMLButtonElement>("[data-reiniciar]")!;
+    const [bSi, bNo] = [...opciones.querySelectorAll<HTMLButtonElement>("button")];
+    let paso = 1;
+    const elegir = (id: string) => {
+      const li = lista.querySelector<HTMLElement>(`[data-nivel="${id}"]`)!;
+      lista.dataset.elegido = id;
+      lista.querySelectorAll(".entrada").forEach((e) => e.classList.toggle("elegida", e === li));
+      pregunta.textContent = `Te recomendamos ${li.dataset.nombre}`;
+      resultado.textContent = li.dataset.para ?? "";
+      opciones.hidden = true;
+      reiniciar.hidden = false;
+      li.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
+    };
+    const empezar = () => {
+      paso = 1;
+      delete lista.dataset.elegido;
+      lista.querySelectorAll(".entrada").forEach((e) => e.classList.remove("elegida"));
+      pregunta.textContent = "¿Ya sabe mover las piezas?";
+      bSi.textContent = "Sí";
+      bNo.textContent = "No, empieza desde cero";
+      resultado.textContent = "";
+      opciones.hidden = false;
+      reiniciar.hidden = true;
+    };
+    bSi.addEventListener("click", () => {
+      if (paso === 1) {
+        paso = 2;
+        pregunta.textContent = "¿Ya compite en torneos?";
+        bSi.textContent = "Sí, ya compite";
+        bNo.textContent = "Todavía no";
+        bSi.focus();
+      } else elegir("avanzado");
+    });
+    bNo.addEventListener("click", () => elegir(paso === 1 ? "basico" : "intermedio"));
+    reiniciar.addEventListener("click", () => {
+      empezar();
+      bSi.focus();
+    });
+  }
+
   import { proximoTorneo } from "../lib/proximo.js";
   import { todosLosTorneos, contenido, cupoTorneo, ocupados, alCambiar } from "../lib/store.js";
 
@@ -478,6 +562,20 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     font-weight: 900;
     font-stretch: 62%;
   }
+  .sello.estampa {
+    animation: estampa 260ms cubic-bezier(0.2, 0.9, 0.25, 1.1) both;
+  }
+  @keyframes estampa {
+    0% {
+      transform: rotate(-8deg) scale(1);
+    }
+    40% {
+      transform: rotate(-11deg) scale(1.14);
+    }
+    100% {
+      transform: rotate(-8deg) scale(1);
+    }
+  }
   @keyframes cae {
     from {
       opacity: 0;
@@ -578,6 +676,103 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     text-underline-offset: 5px;
     text-decoration-thickness: 2px;
     white-space: nowrap;
+  }
+
+  /* ¿Por dónde empezar? */
+  .elegir {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    margin-bottom: 32px;
+    padding: 22px 24px;
+    background: #fff;
+    border: var(--c-borde);
+    box-shadow: var(--c-sombra);
+  }
+  .elegir[hidden],
+  .elegir-opciones[hidden],
+  .elegir-otra[hidden] {
+    display: none;
+  }
+  .elegir-pregunta {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+    font-weight: 850;
+    font-stretch: 75%;
+    line-height: 1.05;
+  }
+  .elegir-opciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .opcion {
+    min-height: 48px;
+    padding: 0 20px;
+    border: var(--c-borde);
+    border-radius: 0;
+    background: var(--c-papel);
+    color: var(--c-tinta);
+    font: 700 1rem/1 var(--sans);
+    font-stretch: 95%;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--c-tinta);
+    transition:
+      transform 120ms var(--curva),
+      box-shadow 120ms var(--curva),
+      background-color 120ms var(--curva);
+  }
+  .opcion:hover {
+    background: var(--c-naranja);
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--c-tinta);
+  }
+  .opcion:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--c-tinta);
+  }
+  .elegir-otra {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--c-tinta);
+    font: 700 0.95rem/1 var(--sans);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 2px;
+    cursor: pointer;
+  }
+  .elegir-resultado {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--c-tinta-suave);
+  }
+  .elegir-resultado:empty {
+    display: none;
+  }
+  /* El nivel elegido se adelanta; los otros dos se apagan */
+  .entrada {
+    transition:
+      background-color 200ms var(--curva),
+      transform 200ms var(--curva),
+      box-shadow 200ms var(--curva);
+  }
+  /* Los no elegidos pierden la sombra y el relieve, pero el texto conserva su contraste */
+  .entradas[data-elegido] .entrada:not(.elegida) {
+    background: #f3ebe0;
+    box-shadow: 0 0 0 var(--c-tinta);
+    transform: translate(2px, 2px);
+  }
+  .entradas[data-elegido] .entrada:not(.elegida) .talon {
+    background: transparent;
+  }
+  .entrada.elegida {
+    transform: translate(-4px, -4px);
+    box-shadow: 8px 8px 0 var(--c-tinta);
+  }
+  .entrada.elegida .talon {
+    background: var(--c-naranja);
   }
 
   /* Academia: entradas de torneo */

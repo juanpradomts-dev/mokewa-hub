@@ -29,7 +29,7 @@ const valida = typeof foto === "string" && /^https:\/\//.test(foto);
     position: relative;
     margin: 0;
     aspect-ratio: 4 / 3;
-    border-radius: 14px;
+    border-radius: 0;
     overflow: hidden;
     background: #fde7d1;
   }
@@ -61,7 +61,8 @@ const valida = typeof foto === "string" && /^https:\/\//.test(foto);
     display: grid;
     place-items: center;
     padding: 8%;
-    box-shadow: 0 0 0 5px #f28a1e, 0 14px 30px rgb(90 42 6 / 0.25);
+    box-shadow: 6px 6px 0 #141211;
+    border: 3px solid #141211;
   }
   .medalla :global(svg) {
     width: 100%;
@@ -75,7 +76,7 @@ const valida = typeof foto === "string" && /^https:\/\//.test(foto);
     font-size: 0.78rem;
     color: #5a2a06;
     background: rgb(255 253 249 / 0.9);
-    border-radius: 999px;
+    border-radius: 0;
     padding: 3px 10px;
     width: fit-content;
   }
