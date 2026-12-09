@@ -34,19 +34,29 @@ export function iniciarViaje() {
   // - con margen libre a la derecha (pantallas anchas) viaja por ese margen, en tamaño chico;
   // - sin margen (celular, pantallas angostas) se desvanece al salir del héroe y cae girando
   //   directo en su lugar, sin cruzar el contenido.
+  // - si la página reserva un carril ([data-carril], portada cartel en pantallas anchas), baja GRANDE
+  //   por ese carril, del tamaño de la pista donde aterriza, siguiendo el scroll (pedido de JP, 9-dic-2026).
   const CHICO = 64;
-  let cajaA, cajaB, fin, canal, xCanal;
+  let cajaA, cajaB, fin, canal, xCanal, tamCanal;
   const medir = () => {
     const a = desde.getBoundingClientRect();
     const b = hasta.getBoundingClientRect();
     cajaA = { x: a.left + scrollX, y: a.top + scrollY, w: a.width, h: a.height };
     cajaB = { x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height };
     fin = Math.max(1, cajaB.y + cajaB.h / 2 - innerHeight / 2);
-    const c = document.querySelector("main .contenedor, main .envoltura");
-    const r = c.getBoundingClientRect();
-    const libre = innerWidth - (r.right - parseFloat(getComputedStyle(c).paddingRight));
-    canal = libre >= CHICO + 28;
-    xCanal = scrollX + innerWidth - libre / 2;
+    const carril = document.querySelector("[data-carril] > .envoltura");
+    if (carril && matchMedia("(min-width: 1100px)").matches) {
+      canal = true;
+      tamCanal = cajaB.w;
+      xCanal = cajaB.x + cajaB.w / 2;
+    } else {
+      const c = document.querySelector("main .contenedor, main .envoltura");
+      const r = c.getBoundingClientRect();
+      const libre = innerWidth - (r.right - parseFloat(getComputedStyle(c).paddingRight));
+      canal = libre >= CHICO + 28;
+      tamCanal = CHICO;
+      xCanal = scrollX + innerWidth - libre / 2;
+    }
     viajero.style.width = `${cajaA.w}px`;
     viajero.style.height = `${cajaA.h}px`;
   };
@@ -59,7 +69,7 @@ export function iniciarViaje() {
     const kB = cajaB.w / cajaA.w;
     const enVista = (q) => q * fin + innerHeight / 2; // centro de la pantalla cuando el progreso es q
     if (canal) {
-      const kC = CHICO / cajaA.w;
+      const kC = tamCanal / cajaA.w;
       const P1 = 0.18, P2 = 0.82;
       if (p <= P1) {
         const t = suaveMedio(p / P1);

@@ -9,7 +9,7 @@ import Base from "../layouts/Base.astro";
 import Caballo from "../components/Caballo.astro";
 import BotonContacto from "../components/BotonContacto.astro";
 import Equipo from "../components/Equipo.astro";
-import { LEMA } from "../lib/club.js";
+import { LEMA, FUNDACION } from "../lib/club.js";
 import Dato from "../components/Dato.astro";
 import { NIVELES } from "../lib/niveles.js";
 import { valor } from "../lib/contenido.js";
@@ -19,7 +19,6 @@ import fotosAmbiente from "../data/fotos-ambiente.json";
 const b = import.meta.env.BASE_URL.replace(/\/$/, "");
 const mapa = valor("mapa");
 // Cifras de la historia presencial (Chess-Results): las mismas del «Archivo del club» de Torneos.
-const primerAnio = Math.min(...historia.torneos.map((e) => Number(e.fecha.slice(0, 4))));
 const torneosPresenciales = historia.torneos.length;
 const campeones = new Set(historia.torneos.flatMap((e) => e.campeones.map((c) => c.nombre)).filter((n) => !n.startsWith("Equipo"))).size;
 // Prueba social real: los tres últimos campeones distintos (sin equipos ni nombres retirados), con su fecha.
@@ -54,14 +53,24 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
               <a class="boton boton-papel" href={`${b}/el-club/#historia`}>Nuestros campeones</a>
             </div>
           </div>
-          <div class="ficha">
-            <dl class="ficha-lista" aria-label="El club en cifras">
-              <div><dt>Torneos presenciales</dt><dd data-cuenta={torneosPresenciales}>{torneosPresenciales}</dd></div>
-              <div><dt>Campeones</dt><dd data-cuenta={campeones}>{campeones}</dd></div>
-              <div><dt>Primer torneo</dt><dd>{primerAnio}</dd></div>
-            </dl>
-            <p class="ficha-pie">Resultados oficiales en <a href="https://chess-results.com/" rel="noopener" target="_blank">Chess-Results</a></p>
-          </div>
+          <!-- Foto real del club (Facebook oficial, torneo Simón Bolívar Cup, 23-oct-2026), sin el marco
+               gráfico de la publicación. Toma amplia: los jugadores se ven pequeños. -->
+          <figure class="foto-club">
+            <div class="foto-club-marco">
+              <img
+                src={`${b}/fotos/club-torneo-960.webp`}
+                srcset={`${b}/fotos/club-torneo-560.webp 560w, ${b}/fotos/club-torneo-960.webp 960w`}
+                sizes="(max-width: 900px) 92vw, 440px"
+                width="960"
+                height="640"
+                alt="Torneo de ajedrez del club en un coliseo: niños y jóvenes juegan en varias mesas"
+                fetchpriority="high"
+                decoding="async"
+              />
+              <span class="foto-club-etiqueta">Simón Bolívar Cup · Oct 2026</span>
+              <span class="foto-club-credito">Foto: <a href="https://www.facebook.com/ACMokewa/photos" rel="noopener" target="_blank">Facebook del club</a></span>
+            </div>
+          </figure>
         </div>
         <div class="afiche-medio" aria-hidden="true">
           <!-- Caballo viajero (moneda 3D, aprobado por JP): flota, sigue al cursor y al bajar viaja girando
@@ -92,9 +101,9 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
               <circle cx="100" cy="100" r="93" fill="none" stroke="currentColor" stroke-width="4.5"></circle>
               <circle cx="100" cy="100" r="85" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
               <circle cx="100" cy="100" r="54" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
-              <text class="sello-aro"><textPath href="#circulo-sello" textLength="438">TORNEOS PRESENCIALES · RATING FIDE ·</textPath></text>
+              <text class="sello-aro"><textPath href="#circulo-sello" textLength="438">AJEDREZ CLUB MOKEWA · AJEDREZ CLUB MOKEWA ·</textPath></text>
               <text class="sello-desde" x="100" y="92" text-anchor="middle">DESDE</text>
-              <text class="sello-anio" x="100" y="128" text-anchor="middle">{primerAnio}</text>
+              <text class="sello-anio" x="100" y="128" text-anchor="middle">{FUNDACION}</text>
             </g>
           </svg>
         </div>
@@ -103,7 +112,7 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     </section>
 
     <!-- PRÓXIMO TORNEO: solo si hay uno con fecha por delante -->
-    <section class="proximo-seccion" id="proximo" hidden aria-labelledby="proximo-titulo">
+    <section class="proximo-seccion" id="proximo" hidden data-carril aria-labelledby="proximo-titulo">
       <div class="envoltura">
         <a class="proximo" id="proximo-enlace" href={`${b}/torneos/`}>
           <span class="proximo-pieza" aria-hidden="true" set:html={svgPieza("caballo", "claro")} />
@@ -118,7 +127,7 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     </section>
 
     <!-- 2. ACADEMIA: entradas de torneo -->
-    <section class="c-seccion" id="academia" aria-labelledby="h-academia">
+    <section class="c-seccion" id="academia" data-carril aria-labelledby="h-academia">
       <div class="envoltura">
         <div class="cabeza-seccion">
           <h2 id="h-academia" class="h2">Clases para empezar<br />y para competir</h2>
@@ -156,7 +165,7 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     </section>
 
     <!-- 3. QUIÉNES SOMOS -->
-    <section class="c-seccion" id="quienes-somos" aria-labelledby="h-club">
+    <section class="c-seccion" id="quienes-somos" data-carril aria-labelledby="h-club">
       <div class="envoltura declaracion">
         <h2 id="h-club" class="frase">Un club que forma y <em>compite</em></h2>
         <div>
@@ -538,53 +547,60 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     gap: 16px;
     margin-top: 28px;
   }
-  .ficha {
+  /* Foto real del club en el afiche: pegada como una foto de torneo, levemente torcida;
+     con el mouse se endereza. */
+  .foto-club {
     margin: 0;
-    min-width: 260px;
+    width: clamp(300px, 31vw, 440px);
+  }
+  .foto-club-marco {
+    position: relative;
+    overflow: hidden;
     border: var(--c-borde);
     background: var(--c-papel);
-    box-shadow: var(--c-sombra);
+    box-shadow: 8px 8px 0 var(--c-tinta);
+    transform: rotate(1.4deg);
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .ficha-lista {
-    margin: 0;
+  .foto-club:hover .foto-club-marco {
+    transform: rotate(0deg) translate(-3px, -5px);
+    box-shadow: 12px 13px 0 var(--c-tinta);
   }
-  .ficha-lista div {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: baseline;
-    gap: 14px;
-    padding: 12px 18px;
+  .foto-club img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
   }
-  .ficha-lista div + div {
-    border-top: 1px solid var(--c-tinta);
-  }
-  .ficha dt {
-    order: 2;
-    font-size: 0.82rem;
-    font-weight: 700;
-    font-stretch: 112%;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  .ficha dd {
-    order: 1;
-    margin: 0;
-    min-width: 2.6ch;
-    font-size: 2.4rem;
-    font-weight: 850;
-    font-stretch: 62%;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-  .ficha-pie {
-    margin: 0;
-    padding: 8px 18px;
+  .foto-club-etiqueta {
+    position: absolute;
+    left: 0;
+    bottom: 12px;
+    padding: 5px 12px 6px;
     background: var(--c-tinta);
     color: var(--c-papel);
-    font-size: 0.74rem;
+    font-size: 0.82rem;
+    font-weight: 800;
+    font-stretch: 90%;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
-  .ficha-pie a {
+  /* El crédito va dentro de la foto (arriba a la derecha): así nunca lo tapan el sello ni la moneda. */
+  .foto-club-credito {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 4px 9px;
+    background: rgb(20 18 17 / 0.8);
     color: var(--c-papel);
+    font-size: 0.72rem;
+  }
+  .foto-club-credito a {
+    color: inherit;
+    text-underline-offset: 2px;
   }
   .afiche-medio {
     position: static;
@@ -862,6 +878,14 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
   }
   .c-seccion + .c-seccion {
     border-top: var(--c-borde);
+  }
+  /* Carril del caballo viajero (pantallas anchas): entre el afiche y «Del peón a la corona» el
+     contenido deja libre una franja a la derecha, por donde la moneda baja grande siguiendo el
+     scroll sin tapar nada. Mismo ancho que la pista donde aterriza (150 px) + aire. */
+  @media (min-width: 1100px) {
+    [data-carril] > .envoltura {
+      padding-right: calc(var(--c-margen) + 190px);
+    }
   }
   .cabeza-seccion {
     display: grid;
@@ -1454,30 +1478,12 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     .afiche-arriba {
       grid-template-columns: 1fr;
     }
-    .ficha {
-      min-width: 0;
+    .foto-club {
+      width: auto;
+      max-width: 520px;
     }
-    .ficha-lista {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-    .ficha-lista div {
-      grid-template-columns: 1fr;
-      gap: 4px;
-      padding: 12px;
-    }
-    .ficha-lista div + div {
-      border-top: 0;
-      border-left: 1px solid var(--c-tinta);
-    }
-    .ficha dt {
-      font-size: 0.64rem;
-      font-stretch: 92%;
-      letter-spacing: 0.03em;
-      overflow-wrap: anywhere;
-    }
-    .ficha dd {
-      font-size: 2rem;
+    .foto-club-marco {
+      transform: rotate(0.8deg);
     }
     .afiche-medio {
       min-height: 250px;
