@@ -25,10 +25,12 @@ const mensaje = `Hola, quisiera saber el horario y el precio del nivel ${n.nombr
 ---
 
 <article class={`tarjeta nivel nivel-${n.id}`} id={n.id} data-aparece style={`--i:${orden}`}>
-  <!-- La pieza del nivel sobre su casilla: el tablero se oscurece de básico a avanzado -->
+  <!-- Talón de entrada de torneo (estilo «Cartel de torneo»): número del nivel y su pieza -->
   <div class="nivel-casilla" aria-hidden="true">
+    <span class="nivel-numero">{String(orden + 1).padStart(2, "0")}</span>
     <span class="nivel-pieza" set:html={svgPieza(n.pieza, "claro")} />
   </div>
+  <div class="nivel-troquel" aria-hidden="true"></div>
   <div class="nivel-cabeza">
     <Titulo class="nivel-nombre">{n.nombre}</Titulo>
     <Dato clase="nivel-edad" etiqueta="Edad sugerida" campo={n.edad} />
@@ -63,24 +65,57 @@ const mensaje = `Hola, quisiera saber el horario y el precio del nivel ${n.nombr
     flex-direction: column;
     gap: 12px;
     padding: 0 24px 24px;
-    overflow: hidden;
+    overflow: visible;
+    background: #fff;
     scroll-margin-top: 90px;
   }
-  /* Casilla de tablero (4 cuadros por fila) con la pieza al centro */
+  /* Talón de la entrada: número grande a la izquierda, pieza a la derecha */
   .nivel-casilla {
-    display: grid;
-    place-items: center;
-    height: 132px;
-    margin: 0 -24px 6px;
-    background: repeating-conic-gradient(var(--casilla-a) 0 25%, var(--casilla-b) 0 50%) 50% 50% / 66px 66px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 -24px;
+    padding: 16px 24px;
+    background: #f3ebe0;
+  }
+  .nivel-numero {
+    font-size: 3rem;
+    font-weight: 900;
+    font-stretch: 62%;
+    line-height: 1;
+    color: #141211;
   }
   .nivel-pieza {
     display: block;
-    font-size: 5.2rem;
+    font-size: 3.2rem;
     line-height: 0;
-    color: var(--tinta);
-    filter: drop-shadow(0 8px 10px rgb(60 25 4 / 0.28));
+    color: #141211;
     transition: transform var(--t-medio) var(--curva-resorte);
+  }
+  /* Línea troquelada con medias lunas en los bordes, como una entrada que se corta */
+  .nivel-troquel {
+    position: relative;
+    margin: 0 -24px 10px;
+    border-top: 2px dashed #141211;
+  }
+  .nivel-troquel::before,
+  .nivel-troquel::after {
+    content: "";
+    position: absolute;
+    top: -12px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--fondo);
+    border: 2px solid #141211;
+  }
+  .nivel-troquel::before {
+    left: -13px;
+    clip-path: inset(0 0 0 50%);
+  }
+  .nivel-troquel::after {
+    right: -13px;
+    clip-path: inset(0 50% 0 0);
   }
   .nivel:hover .nivel-pieza {
     transform: translateY(-4px);
@@ -107,7 +142,10 @@ const mensaje = `Hola, quisiera saber el horario y el precio del nivel ${n.nombr
     gap: 2px;
   }
   .nivel-nombre {
-    font-size: clamp(1.45rem, 2.4vw, 1.75rem);
+    font-size: 2rem;
+    font-weight: 850;
+    font-stretch: 75%;
+    line-height: 1;
     margin: 0;
   }
   .nivel-para {
@@ -169,7 +207,6 @@ const mensaje = `Hola, quisiera saber el horario y el precio del nivel ${n.nombr
     --casilla-b: #6e3510;
   }
   .nivel-avanzado .nivel-pieza {
-    --pr: #f7a54a;
-    filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.45));
+    --pr: #f28a1e;
   }
 </style>
