@@ -53,26 +53,25 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
               <a class="boton boton-papel" href={`${b}/el-club/#historia`}>Nuestros campeones</a>
             </div>
           </div>
-          <!-- Foto real del club (Facebook oficial, torneo Simón Bolívar Cup, 23-oct-2026), sin el marco
-               gráfico de la publicación. Toma amplia: los jugadores se ven pequeños. -->
+          <!-- Foto real del club (Facebook oficial): alumno con el buzo de Mokewa jugando en los Juegos
+               Escolares Nacionales (JEDPA). Los lentes pixelados los puso el propio club. JP la eligió (9-dic-2026).
+               El sello va en la esquina de arriba y el caballo viajero nace montado en la de abajo. -->
           <figure class="foto-club">
             <div class="foto-club-marco">
               <img
-                src={`${b}/fotos/club-torneo-960.webp`}
-                srcset={`${b}/fotos/club-torneo-560.webp 560w, ${b}/fotos/club-torneo-960.webp 960w`}
-                sizes="(max-width: 900px) 92vw, 440px"
-                width="960"
-                height="640"
-                alt="Torneo de ajedrez del club en un coliseo: niños y jóvenes juegan en varias mesas"
+                src={`${b}/fotos/club-alumno-1080.webp`}
+                srcset={`${b}/fotos/club-alumno-600.webp 600w, ${b}/fotos/club-alumno-1080.webp 1080w`}
+                sizes="(max-width: 900px) 92vw, 520px"
+                width="1080"
+                height="1080"
+                alt="Alumno del club, con el buzo negro y naranja de Mokewa, anota su jugada en una partida de los Juegos Escolares Nacionales"
                 fetchpriority="high"
                 decoding="async"
               />
-              <span class="foto-club-etiqueta">Simón Bolívar Cup · Oct 2026</span>
+              <span class="foto-club-etiqueta">Nuestros alumnos · Juegos Escolares</span>
               <span class="foto-club-credito">Foto: <a href="https://www.facebook.com/ACMokewa/photos" rel="noopener" target="_blank">Facebook del club</a></span>
             </div>
-          </figure>
-        </div>
-        <div class="afiche-medio" aria-hidden="true">
+            <div class="foto-club-adornos" aria-hidden="true">
           <!-- Caballo viajero (moneda 3D, aprobado por JP): flota, sigue al cursor y al bajar viaja girando
                hasta «Del peón a la corona» (src/lib/viajero.js). Mismo movimiento que antes del cartel. -->
           <div class="escena" data-viaje-desde>
@@ -106,7 +105,10 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
               <text class="sello-anio" x="100" y="128" text-anchor="middle">{FUNDACION}</text>
             </g>
           </svg>
+            </div>
+          </figure>
         </div>
+        <div class="afiche-medio" aria-hidden="true"></div>
         <p class="mokewa" aria-hidden="true">MOKEWA</p>
       </div>
     </section>
@@ -495,7 +497,8 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
 
   /* ---------- 1. Afiche ---------- */
   .afiche {
-    --med: clamp(220px, 26vw, 380px);
+    --med: clamp(180px, 17vw, 260px);
+    --foto: clamp(320px, 36vw, 540px);
     position: relative;
     overflow: hidden;
     display: grid;
@@ -513,9 +516,9 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
   }
   .afiche-arriba {
     display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 32px;
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: clamp(32px, 5vw, 80px);
+    align-items: center;
   }
   .afiche-club {
     margin: 0;
@@ -547,11 +550,22 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     gap: 16px;
     margin-top: 28px;
   }
-  /* Foto real del club en el afiche: pegada como una foto de torneo, levemente torcida;
-     con el mouse se endereza. */
+  /* Foto real del club en el afiche: grande, pegada como una foto de torneo, levemente torcida
+     (con el mouse se endereza). Queda encima de «MOKEWA», con el sello en la esquina de arriba y
+     el caballo viajero montado en la de abajo: así el afiche no deja huecos. */
   .foto-club {
+    position: relative;
+    z-index: 2;
     margin: 0;
-    width: clamp(300px, 31vw, 440px);
+    width: var(--foto);
+  }
+  .foto-club-adornos {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .foto-club-adornos .sello {
+    pointer-events: auto;
   }
   .foto-club-marco {
     position: relative;
@@ -572,13 +586,16 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 3 / 2;
+    aspect-ratio: 1;
     object-fit: cover;
   }
+  /* La etiqueta nunca llega bajo la moneda (que tapa el borde izquierdo de la foto) */
   .foto-club-etiqueta {
     position: absolute;
-    left: 0;
-    bottom: 12px;
+    right: 0;
+    bottom: 14px;
+    max-width: calc(100% - var(--tapa, calc(var(--med) * 0.5 + 16px)));
+    text-align: right;
     padding: 5px 12px 6px;
     background: var(--c-tinta);
     color: var(--c-papel);
@@ -588,11 +605,11 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
-  /* El crédito va dentro de la foto (arriba a la derecha): así nunca lo tapan el sello ni la moneda. */
+  /* El crédito va dentro de la foto (arriba a la izquierda): así nunca lo tapan el sello ni la moneda. */
   .foto-club-credito {
     position: absolute;
     top: 0;
-    right: 0;
+    left: 0;
     padding: 4px 9px;
     background: rgb(20 18 17 / 0.8);
     color: var(--c-papel);
@@ -611,8 +628,8 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
      El balanceo en bucle es suave y de poca amplitud: se ve para todos. */
   .escena {
     position: absolute;
-    right: var(--c-margen);
-    bottom: clamp(36px, 5vw, 72px);
+    left: calc(var(--med) * -0.5);
+    bottom: calc(var(--med) * -0.32);
     z-index: 2;
     width: var(--med);
     aspect-ratio: 1;
@@ -764,10 +781,10 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
   }
   .sello {
     position: absolute;
-    right: calc(var(--c-margen) + var(--med) - 96px);
-    bottom: calc(clamp(36px, 5vw, 72px) + var(--med) - 118px);
+    right: calc(clamp(120px, 10vw, 160px) * -0.38);
+    top: calc(clamp(120px, 10vw, 160px) * -0.34);
     z-index: 3;
-    width: clamp(130px, 12.5vw, 184px);
+    width: clamp(120px, 10vw, 160px);
     aspect-ratio: 1;
     color: var(--c-tinta);
     transform: rotate(-8deg);
@@ -874,7 +891,7 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
 
   /* ---------- Secciones ---------- */
   .c-seccion {
-    padding-block: clamp(80px, 10vw, 150px);
+    padding-block: clamp(64px, 7vw, 108px);
   }
   .c-seccion + .c-seccion {
     border-top: var(--c-borde);
@@ -1472,7 +1489,8 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
       margin-top: 0;
     }
     .afiche {
-      --med: 190px;
+      --med: 150px;
+      --tapa: 152px;
       min-height: auto;
     }
     .afiche-arriba {
@@ -1486,11 +1504,11 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
       transform: rotate(0.8deg);
     }
     .afiche-medio {
-      min-height: 250px;
+      min-height: 70px;
     }
     .escena {
-      right: 16px;
-      bottom: 40px;
+      left: -10px;
+      bottom: -64px;
     }
     .peon .cabeza-seccion {
       grid-template-columns: 1fr 96px;
@@ -1505,9 +1523,9 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
       grid-column: 2;
     }
     .sello {
-      width: 100px;
-      right: 150px;
-      bottom: 170px;
+      width: 96px;
+      right: -6px;
+      top: -34px;
     }
     .mokewa {
       font-size: 30vw;
