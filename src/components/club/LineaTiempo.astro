@@ -330,6 +330,9 @@ const json = JSON.stringify(datos).replace(/</g, "\\u003c");
       });
       svg.querySelectorAll("path").forEach((p) => p.classList.toggle("activa", p.dataset.k === String(k)));
       const anio = datos[k].anio;
+      // Un solo año de fondo a la vista (el del torneo enfocado): con varios a la vez se cruzaban
+      // cuando un año tiene pocos torneos (JP, 9-dic-2026).
+      for (const a of anios) a.f.classList.toggle("visible", a.anio === anio);
       botonesAnio.forEach((b) => {
         const si = b.dataset.ir === anio;
         b.setAttribute("aria-pressed", String(si));
@@ -767,7 +770,12 @@ const json = JSON.stringify(datos).replace(/</g, "\\u003c");
     position: absolute;
     z-index: 0;
     pointer-events: none;
-    will-change: transform;
+    will-change: transform, opacity;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+  .tl-lienzo :global(.tl-fondo-anio.visible) {
+    opacity: 1;
   }
   .tl-lienzo :global(.tl-fondo-anio)::before {
     content: attr(data-anio);

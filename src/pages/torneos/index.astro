@@ -21,6 +21,14 @@ const PROMESA = "Inscríbete en línea a los próximos torneos y revive los que 
 const realizados = [...presenciales.torneos].sort((a, c) => c.fecha.localeCompare(a.fecha));
 // Archivo de torneos presenciales del club (lo más reciente primero). Nombres retirados por las familias: fuera.
 const ocultos = new Set<string>(historia.ocultar ?? []);
+// Ritmo de juego, como lo separa la FIDE (Standard / Rapid / Blitz). Solo si el nombre del torneo o
+// de la categoría lo dice; si no, no se marca (nada inventado).
+const RITMOS = [
+  { id: "clasico", nombre: "Clásico", re: /cl[aá]sic/i },
+  { id: "rapidas", nombre: "Rápidas", re: /r[aá]pidas?/i },
+  { id: "blitz", nombre: "Blitz", re: /blitz/i },
+] as const;
+const ritmosDe = (texto: string) => RITMOS.filter((r) => r.re.test(texto)).map((r) => ({ id: r.id, nombre: r.nombre }));
 const archivo = [...historia.torneos]
   .sort((x, y) => y.fecha.localeCompare(x.fecha))
   .map((e) => ({
@@ -30,9 +38,12 @@ const archivo = [...historia.torneos]
     rating: /\bIRT\b|FIDE/.test(e.torneo), // IRT = válido para el rating FIDE
     campeones: e.campeones.filter((c) => !ocultos.has(c.nombre)),
     fuentes: e.fuentes.filter((f) => /^https:\/\//.test(f)),
+    ritmos: ritmosDe(`${e.torneo} ${e.campeones.map((c) => c.categoria ?? "").join(" ")}`),
   }));
 const archivoDesde = archivo.at(-1)?.anio;
 const archivoAnios = [...new Set(archivo.map((e) => e.anio))];
+// Agrupado por año, como el calendario oficial de la FIDE (calendar.fide.com agrupa por periodo).
+const archivoPorAnio = archivoAnios.map((a) => ({ anio: a, torneos: archivo.filter((e) => e.anio === a) }));
 const archivoHasta = archivo[0]?.anio;
 ---
 
@@ -114,38 +125,56 @@ const archivoHasta = archivo[0]?.anio;
           <button type="button" data-anio="" aria-pressed="true">Todos</button>
           {archivoAnios.map((a) => <button type="button" data-anio={a} aria-pressed="false">{a}</button>)}
         </div>
+        <div class="archivo-ritmos" role="group" aria-label="Filtrar por ritmo de juego">
+          <button type="button" data-ritmo="" aria-pressed="true">Todos los ritmos</button>
+          {RITMOS.map((r) => <button type="button" data-ritmo={r.id} aria-pressed="false"><span class:list={["ritmo-punto", `ritmo-${r.id}`]} aria-hidden="true"></span>{r.nombre}</button>)}
+        </div>
       </div>
       <p class="archivo-conteo" data-conteo aria-live="polite" hidden></p>
-      <ol class="archivo" reversed data-archivo>
-        {archivo.map((e) => (
-          <li class="archivo-fila" data-anio={e.anio} data-texto={`${e.torneo} ${e.campeones.map((c) => c.nombre).join(" ")}`}>
-            <span class="archivo-fecha"><span class="archivo-mes">{e.mes}</span> {e.anio}</span>
-            <span class="archivo-torneo">
-              <strong>{e.torneo}</strong>
-              {e.rating && <span class="archivo-sello">Rating FIDE</span>}
-            </span>
-            <span class="archivo-campeones">
-              {e.campeones.length > 0 ? e.campeones.map((c) => (
-                <button type="button" class="archivo-campeon" data-nombre={c.nombre} title={`Ver todos los títulos de ${c.nombre}`}><span class="archivo-corona" aria-hidden="true" set:html={CORONA} /><span class="visually-hidden">Campeón{c.categoria ? ` ${c.categoria}` : ""}: </span>{c.nombre}{c.categoria && <small aria-hidden="true">{c.categoria}</small>}</button>
-              )) : <span class="archivo-sin">—</span>}
-            </span>
-            <span class="archivo-enlaces">
-              {e.fuentes.length === 1 ? (
-                <a href={e.fuentes[0]} rel="noopener" target="_blank" aria-label={`Resultados de ${e.torneo} en Chess-Results`}>Resultados <span aria-hidden="true">↗</span></a>
-              ) : (
-                <>
-                  <span class="archivo-partes">Resultados</span>
-                  <span class="archivo-numeros">
-                    {e.fuentes.map((f, i) => (
-                      <a href={f} rel="noopener" target="_blank" aria-label={`Resultados de ${e.torneo}, parte ${i + 1} de ${e.fuentes.length}, en Chess-Results`}>{i + 1}</a>
-                    ))}
+      <!-- Como las tablas de la FIDE: agrupado por año, columnas alineadas y una banda de color por ritmo -->
+      <div class="archivo-tabla" data-archivo>
+        <div class="archivo-columnas" aria-hidden="true"><span>Fecha</span><span>Torneo</span><span>Campeones</span><span>Resultados</span></div>
+        {archivoPorAnio.map((g) => (
+          <section class="archivo-grupo" data-grupo={g.anio} aria-label={`Torneos de ${g.anio}`}>
+            <h4 class="archivo-grupo-cabeza"><span class="archivo-grupo-anio">{g.anio}</span> <span class="archivo-grupo-n">{g.torneos.length} {g.torneos.length === 1 ? "torneo" : "torneos"}</span></h4>
+            <ol class="archivo">
+              {g.torneos.map((e) => (
+                <li class:list={["archivo-fila", e.ritmos[0] && `banda-${e.ritmos[0].id}`]} data-anio={e.anio} data-ritmos={e.ritmos.map((r) => r.id).join(" ")} data-texto={`${e.torneo} ${e.campeones.map((c) => c.nombre).join(" ")}`}>
+                  <span class="archivo-fecha">{e.mes}</span>
+                  <span class="archivo-torneo">
+                    <strong>{e.torneo}</strong>
+                    {(e.ritmos.length > 0 || e.rating) && (
+                      <span class="archivo-etiquetas">
+                        {e.ritmos.map((r) => <span class:list={["archivo-ritmo", `ritmo-${r.id}`]}>{r.nombre}</span>)}
+                        {e.rating && <span class="archivo-sello">Rating FIDE</span>}
+                      </span>
+                    )}
                   </span>
-                </>
-              )}
-            </span>
-          </li>
+                  <span class="archivo-campeones">
+                    {e.campeones.length > 0 ? e.campeones.map((c) => (
+                      <button type="button" class="archivo-campeon" data-nombre={c.nombre} title={`Ver todos los títulos de ${c.nombre}`}><span class="archivo-corona" aria-hidden="true" set:html={CORONA} /><span class="visually-hidden">Campeón{c.categoria ? ` ${c.categoria}` : ""}: </span><span class="archivo-nombre">{c.nombre.replace(/ (\S\.)$/, " $1")}</span>{c.categoria && <small aria-hidden="true">{c.categoria}</small>}</button>
+                    )) : <span class="archivo-sin">—</span>}
+                  </span>
+                  <span class="archivo-enlaces">
+                    {e.fuentes.length === 1 ? (
+                      <a href={e.fuentes[0]} rel="noopener" target="_blank" aria-label={`Resultados de ${e.torneo} en Chess-Results`}>Resultados <span aria-hidden="true">↗</span></a>
+                    ) : (
+                      <>
+                        <span class="archivo-partes">Resultados</span>
+                        <span class="archivo-numeros">
+                          {e.fuentes.map((f, i) => (
+                            <a href={f} rel="noopener" target="_blank" aria-label={`Resultados de ${e.torneo}, parte ${i + 1} de ${e.fuentes.length}, en Chess-Results`}>{i + 1}</a>
+                          ))}
+                        </span>
+                      </>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
         ))}
-      </ol>
+      </div>
       <div class="archivo-vacio" data-sin-resultados hidden>
         <p>Ningún torneo coincide con la búsqueda.</p>
         <button type="button" class="boton boton-secundario" data-limpiar>Ver los {archivo.length} torneos</button>
@@ -224,21 +253,35 @@ const archivoHasta = archivo[0]?.anio;
     const conteo = document.querySelector<HTMLElement>("[data-conteo]")!;
     const vacio = document.querySelector<HTMLElement>("[data-sin-resultados]")!;
     const sinTildes = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const botonesRitmo = [...filtros.querySelectorAll<HTMLButtonElement>("[data-ritmo]")];
+    const grupos = [...document.querySelectorAll<HTMLElement>("[data-archivo] .archivo-grupo")];
     let anio = "";
+    let ritmo = "";
     const aplicar = () => {
       const q = sinTildes(buscar.value.trim());
       let n = 0;
       for (const f of filas) {
-        const ok = (!anio || f.dataset.anio === anio) && (!q || sinTildes(f.dataset.texto ?? "").includes(q));
+        const ok =
+          (!anio || f.dataset.anio === anio) &&
+          (!ritmo || (f.dataset.ritmos ?? "").split(" ").includes(ritmo)) &&
+          (!q || sinTildes(f.dataset.texto ?? "").includes(q));
         f.hidden = !ok;
         if (ok) n++;
       }
-      const filtrado = !!(q || anio);
+      // Un año sin torneos a la vista no deja su cabecera sola
+      for (const g of grupos) g.hidden = !g.querySelector(".archivo-fila:not([hidden])");
+      const filtrado = !!(q || anio || ritmo);
       conteo.hidden = !filtrado;
       conteo.textContent = filtrado ? `${n} de ${filas.length} torneos` : "";
       vacio.hidden = n > 0;
     };
     buscar.addEventListener("input", aplicar);
+    for (const b of botonesRitmo)
+      b.addEventListener("click", () => {
+        ritmo = b.dataset.ritmo ?? "";
+        botonesRitmo.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        aplicar();
+      });
     for (const b of botonesAnio)
       b.addEventListener("click", () => {
         anio = b.dataset.anio ?? "";
@@ -256,7 +299,9 @@ const archivoHasta = archivo[0]?.anio;
     document.querySelector<HTMLButtonElement>("[data-limpiar]")!.addEventListener("click", () => {
       buscar.value = "";
       anio = "";
+      ritmo = "";
       botonesAnio.forEach((x, i) => x.setAttribute("aria-pressed", String(i === 0)));
+      botonesRitmo.forEach((x, i) => x.setAttribute("aria-pressed", String(i === 0)));
       aplicar();
       buscar.focus();
     });
@@ -440,15 +485,6 @@ const archivoHasta = archivo[0]?.anio;
   .archivo-vacio p {
     margin: 0;
   }
-  button.archivo-campeon {
-    font: inherit;
-    color: inherit;
-    cursor: pointer;
-    transition: background-color 120ms var(--curva);
-  }
-  button.archivo-campeon:hover {
-    background: #f28a1e;
-  }
   .archivo-cabeza {
     display: flex;
     flex-wrap: wrap;
@@ -465,23 +501,126 @@ const archivoHasta = archivo[0]?.anio;
     margin: 0;
     font-size: clamp(1.25rem, 3.4vw, 1.5rem);
   }
+  /* ---------- Archivo, al estilo de las tablas de la FIDE ----------
+     Agrupado por año (cabecera de grupo), columnas alineadas con títulos, filas sobrias y una
+     banda de color a la izquierda según el ritmo (Clásico / Rápidas / Blitz). */
+  .archivo-ritmos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .archivo-ritmos button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 2px solid #141211;
+    border-radius: 0;
+    background: #fbf7f1;
+    color: #141211;
+    font: 700 0.92rem/1 var(--sans);
+    cursor: pointer;
+    transition: background-color 120ms var(--curva), color 120ms var(--curva);
+  }
+  .archivo-ritmos button:hover {
+    background: #f28a1e;
+  }
+  .archivo-ritmos button[aria-pressed="true"] {
+    background: #141211;
+    color: #fbf7f1;
+  }
+  .ritmo-punto {
+    width: 12px;
+    height: 12px;
+    border: 1.5px solid currentColor;
+  }
+  /* Colores de ritmo (también la banda de cada fila) */
+  .ritmo-clasico {
+    --ritmo: #141211;
+    --ritmo-texto: #fbf7f1;
+  }
+  .ritmo-rapidas {
+    --ritmo: #f28a1e;
+    --ritmo-texto: #141211;
+  }
+  .ritmo-blitz {
+    --ritmo: #f7c94a;
+    --ritmo-texto: #141211;
+  }
+  .ritmo-punto {
+    background: var(--ritmo);
+  }
+  .archivo-tabla {
+    border: 2px solid #141211;
+    background: #fff;
+    box-shadow: 4px 4px 0 #141211;
+  }
+  .archivo-columnas {
+    display: none;
+  }
+  .archivo-grupo[hidden] {
+    display: none;
+  }
+  .archivo-grupo-cabeza {
+    position: sticky;
+    top: 66px;
+    z-index: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin: 0;
+    padding: 10px 22px;
+    background: #141211;
+    color: #fbf7f1;
+  }
+  .archivo-grupo-anio {
+    font-family: var(--titulo);
+    font-stretch: 70%;
+    font-weight: 900;
+    font-size: 1.5rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .archivo-grupo-n {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #f7c08a;
+  }
   .archivo {
     list-style: none;
     margin: 0;
     padding: 0;
-    border-radius: var(--radio);
-    border: 2px solid #141211;
-    background: #fff;
-    box-shadow: 4px 4px 0 #141211;
-    overflow: hidden;
   }
   .archivo-fila {
+    --banda: #e6dccf;
+    position: relative;
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 6px 16px;
-    padding: 14px 18px;
+    padding: 14px 18px 14px 24px;
     border-top: 1px solid var(--linea);
     transition: background-color 0.2s;
+  }
+  .archivo-fila::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: var(--banda);
+  }
+  .archivo-fila.banda-clasico {
+    --banda: #141211;
+  }
+  .archivo-fila.banda-rapidas {
+    --banda: #f28a1e;
+  }
+  .archivo-fila.banda-blitz {
+    --banda: #f7c94a;
   }
   .archivo-fila:first-child {
     border-top: 0;
@@ -493,16 +632,14 @@ const archivoHasta = archivo[0]?.anio;
     grid-column: 1 / -1;
     font-size: 0.76rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--suave);
-    font-variant-numeric: tabular-nums;
   }
   .archivo-torneo {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 10px;
+    display: grid;
+    gap: 6px;
+    align-content: center;
   }
   .archivo-torneo strong {
     font-family: var(--titulo);
@@ -511,36 +648,63 @@ const archivoHasta = archivo[0]?.anio;
     font-size: 1.05rem;
     line-height: 1.2;
   }
-  .archivo-sello {
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    padding: 2px 7px;
-    border-radius: 0;
-    background: var(--durazno);
-    color: #7a3606;
-  }
-  .archivo-campeones {
-    grid-column: 1;
+  .archivo-etiquetas {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 4px;
   }
-  .archivo-campeon {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 6px;
-    padding: 3px 10px 3px 6px;
-    border-radius: 0;
-    background: #fbf7f1;
+  .archivo-ritmo,
+  .archivo-sello {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 2px 7px;
     border: 1.5px solid #141211;
-    font-size: 0.88rem;
+  }
+  .archivo-ritmo {
+    background: var(--ritmo);
+    color: var(--ritmo-texto);
+  }
+  .archivo-sello {
+    background: #fff;
+    color: #141211;
+  }
+  /* Campeones: lista alineada (nombre y categoría), sin cajas sueltas */
+  .archivo-campeones {
+    grid-column: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 2px 14px;
+    align-content: center;
+  }
+  button.archivo-campeon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-width: 0;
+    gap: 7px;
+    min-height: 32px;
+    padding: 2px 4px;
+    border: 0;
+    background: none;
+    text-align: left;
+    font: inherit;
+    font-size: 0.92rem;
     font-weight: 650;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color 120ms var(--curva);
+  }
+  button.archivo-campeon:hover .archivo-nombre {
+    text-decoration: underline;
+    text-decoration-color: #f28a1e;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
   }
   .archivo-corona {
+    flex: none;
     display: inline-grid;
-    align-self: center;
     width: 18px;
     height: 18px;
   }
@@ -548,10 +712,17 @@ const archivoHasta = archivo[0]?.anio;
     width: 100%;
     height: 100%;
   }
+  /* El nombre puede partirse (equipos), pero nunca entre el nombre y la inicial: van unidos por un
+     espacio duro. La categoría baja de línea si no cabe, sin montarse sobre el vecino. */
+  .archivo-nombre {
+    min-width: 0;
+  }
   .archivo-campeon small {
-    font-size: 0.74rem;
-    font-weight: 600;
+    margin-left: auto;
+    font-size: 0.72rem;
+    font-weight: 650;
     color: var(--suave);
+    white-space: nowrap;
   }
   .archivo-sin {
     color: var(--suave);
@@ -575,7 +746,7 @@ const archivoHasta = archivo[0]?.anio;
     white-space: nowrap;
   }
   .archivo-partes {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 650;
     color: var(--suave);
   }
@@ -589,27 +760,41 @@ const archivoHasta = archivo[0]?.anio;
   .archivo-numeros a {
     display: inline-grid;
     place-items: center;
-    min-width: 36px;
-    min-height: 36px;
-    border-radius: 0;
+    min-width: 34px;
+    min-height: 34px;
     border: 1.5px solid #141211;
     background: #fbf7f1;
     text-decoration: none;
     font-variant-numeric: tabular-nums;
-    transition:
-      background-color 0.2s,
-      border-color 0.2s;
+    transition: background-color 0.2s;
   }
   .archivo-numeros a:hover {
     background: #f28a1e;
-    border-color: #f7c08a;
   }
-  /* Escritorio: fecha | torneo y campeones | resultados, en columnas alineadas */
+  /* Escritorio: títulos de columna y filas alineadas, como en ratings.fide.com */
   @media (min-width: 820px) {
+    .archivo-columnas,
     .archivo-fila {
-      grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr) auto;
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.45fr) 132px;
+      gap: 0 22px;
+      padding: 12px 22px 12px 28px;
+    }
+    .archivo-columnas {
+      padding-block: 10px;
+      border-bottom: 2px solid #141211;
+      background: #fbf7f1;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--suave);
+    }
+    .archivo-columnas span:last-child {
+      text-align: right;
+    }
+    .archivo-fila {
       align-items: center;
-      padding: 12px 22px;
     }
     .archivo-fecha,
     .archivo-campeones,
@@ -617,10 +802,16 @@ const archivoHasta = archivo[0]?.anio;
       grid-column: auto;
       grid-row: auto;
     }
+    .archivo-grupo-cabeza {
+      padding-left: 28px;
+    }
   }
   /* Celular: los enlaces bajan a su propia fila */
   @media (max-width: 520px) {
     .archivo-fila {
+      grid-template-columns: 1fr;
+    }
+    .archivo-campeones {
       grid-template-columns: 1fr;
     }
     .archivo-enlaces {
