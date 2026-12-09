@@ -42,7 +42,7 @@ export function iniciarViaje() {
     cajaA = { x: a.left + scrollX, y: a.top + scrollY, w: a.width, h: a.height };
     cajaB = { x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height };
     fin = Math.max(1, cajaB.y + cajaB.h / 2 - innerHeight / 2);
-    const c = document.querySelector("main .contenedor");
+    const c = document.querySelector("main .contenedor, main .envoltura");
     const r = c.getBoundingClientRect();
     const libre = innerWidth - (r.right - parseFloat(getComputedStyle(c).paddingRight));
     canal = libre >= CHICO + 28;

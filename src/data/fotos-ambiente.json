@@ -1,0 +1,29 @@
+{
+  "_nota": "Fotos reales de AMBIENTE (piezas, relojes, manos), con licencia libre de Wikimedia Commons. No son del club ni de sus alumnos: por eso no muestran caras y cada una lleva su autor y licencia. Las fotos del club (torneos, alumnos) van en torneos-presenciales.json y solo con autorización de los padres. Archivos en public/fotos/ (1200 y 640 px, WebP, recorte 4:3).",
+  "fotos": [
+    {
+      "id": "peones",
+      "alt": "Peones de madera avanzando sobre un tablero de ajedrez",
+      "autor": "Dietmar Rabich",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Schachfiguren,_Bauern_--_2022_--_0022.jpg"
+    },
+    {
+      "id": "reloj",
+      "alt": "Reloj de ajedrez de madera junto a las piezas, listo para una partida",
+      "autor": "Mussklprozz",
+      "licencia": "CC BY-SA 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "fuente": "https://commons.wikimedia.org/wiki/File:BlindenSchachuhr.jpg"
+    },
+    {
+      "id": "jugada",
+      "alt": "Mano que pulsa el reloj digital después de mover en una partida",
+      "autor": "Ludovic Bertron",
+      "licencia": "CC BY 2.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/2.0/",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Chess_(2846141682).jpg"
+    }
+  ]
+}
