@@ -15,6 +15,8 @@ import { NIVELES } from "../lib/niveles.js";
 import { valor } from "../lib/contenido.js";
 import historia from "../data/historia.json";
 import fotosAmbiente from "../data/fotos-ambiente.json";
+import fotosClub from "../data/fotos-club.json";
+import { FACEBOOK } from "../lib/contacto.js";
 
 const b = import.meta.env.BASE_URL.replace(/\/$/, "");
 const mapa = valor("mapa");
@@ -202,6 +204,51 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
       </ul>
     </section>
 
+    <!-- 3b. EL CLUB EN FOTOS: fotos reales del Facebook oficial (src/data/fotos-club.json).
+         Mosaico en escritorio, carrusel en celular; al tocar una foto se abre en grande con anterior/siguiente. -->
+    <section class="c-seccion galeria-club" id="fotos" data-carril aria-labelledby="h-fotos">
+      <div class="envoltura">
+        <div class="cabeza-seccion">
+          <div>
+            <p class="etiqueta">El club en fotos</p>
+            <h2 id="h-fotos" class="h2">Así se vive Mokewa</h2>
+          </div>
+          <a class="enlace-flecha" href={FACEBOOK} rel="noopener" target="_blank">Más fotos en Facebook →</a>
+        </div>
+        <ul class="mosaico" role="list" data-mosaico>
+          {fotosClub.fotos.map((f, i) => (
+            <li class={`tesela tesela-${f.id}`} style={`--n:${i}`}>
+              <button type="button" class="tesela-boton" data-abrir={i} aria-label={`Ver en grande: ${f.pie}`}>
+                <img
+                  src={`${b}/fotos/club-${f.id}-1200.webp`}
+                  srcset={`${b}/fotos/club-${f.id}-640.webp 640w, ${b}/fotos/club-${f.id}-1200.webp 1200w`}
+                  sizes="(max-width: 900px) 82vw, 40vw"
+                  width={f.ancho}
+                  height={f.alto}
+                  alt={f.alt}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="tesela-pie">{f.pie}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p class="fuente-nota">Fotos del <a href={FACEBOOK} rel="noopener" target="_blank">Facebook oficial del club</a>. Solo usamos fotos que el club ya publicó; en las de cerca, los menores llevan los ojos cubiertos, como hace el club.</p>
+      </div>
+
+      <!-- Visor: la foto en grande, con su pie, anterior/siguiente, flechas del teclado, deslizar y Esc -->
+      <dialog class="visor" data-visor aria-label="Fotos del club">
+        <figure class="visor-figura">
+          <img data-visor-img alt="" />
+          <figcaption><span data-visor-pie></span> <span class="visor-cuenta" data-visor-cuenta></span></figcaption>
+        </figure>
+        <button type="button" class="visor-btn visor-cerrar" data-visor-cerrar aria-label="Cerrar">×</button>
+        <button type="button" class="visor-btn visor-ant" data-visor-paso="-1" aria-label="Foto anterior">←</button>
+        <button type="button" class="visor-btn visor-sig" data-visor-paso="1" aria-label="Foto siguiente">→</button>
+      </dialog>
+    </section>
+
     <!-- 4. DEL PEÓN A LA CORONA: tabla de clasificación -->
     <section class="c-seccion peon" aria-labelledby="h-peon">
       <div class="envoltura">
@@ -289,6 +336,58 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
 </Base>
 
 <script>
+  // Visor de «El club en fotos»
+  {
+    const visor = document.querySelector<HTMLDialogElement>("[data-visor]");
+    const botones = [...document.querySelectorAll<HTMLButtonElement>("[data-abrir]")];
+    if (visor && botones.length) {
+      const img = visor.querySelector<HTMLImageElement>("[data-visor-img]")!;
+      const pie = visor.querySelector<HTMLElement>("[data-visor-pie]")!;
+      const cuenta = visor.querySelector<HTMLElement>("[data-visor-cuenta]")!;
+      let actual = 0;
+      let origen: HTMLButtonElement | null = null;
+      const mostrar = (i: number) => {
+        actual = (i + botones.length) % botones.length;
+        const fuente = botones[actual].querySelector("img")!;
+        img.classList.remove("entra");
+        void img.offsetWidth;
+        img.src = fuente.currentSrc.replace("-640.webp", "-1200.webp") || fuente.src;
+        img.alt = fuente.alt;
+        img.classList.add("entra");
+        pie.textContent = botones[actual].querySelector(".tesela-pie")!.textContent ?? "";
+        cuenta.textContent = `${actual + 1} / ${botones.length}`;
+      };
+      botones.forEach((b, i) =>
+        b.addEventListener("click", () => {
+          origen = b;
+          mostrar(i);
+          visor.showModal();
+        }),
+      );
+      visor.querySelectorAll<HTMLButtonElement>("[data-visor-paso]").forEach((b) =>
+        b.addEventListener("click", () => mostrar(actual + Number(b.dataset.visorPaso))),
+      );
+      visor.querySelector("[data-visor-cerrar]")!.addEventListener("click", () => visor.close());
+      visor.addEventListener("click", (e) => {
+        if (e.target === visor) visor.close(); // clic fuera de la foto
+      });
+      visor.addEventListener("close", () => origen?.focus());
+      visor.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") mostrar(actual + 1);
+        if (e.key === "ArrowLeft") mostrar(actual - 1);
+      });
+      // Deslizar con el dedo
+      let x0: number | null = null;
+      visor.addEventListener("pointerdown", (e) => (x0 = e.clientX));
+      visor.addEventListener("pointerup", (e) => {
+        if (x0 === null) return;
+        const dx = e.clientX - x0;
+        x0 = null;
+        if (Math.abs(dx) > 50) mostrar(actual + (dx < 0 ? 1 : -1));
+      });
+    }
+  }
+
   import { iniciarViaje } from "../lib/viajero.js";
   iniciarViaje();
 
@@ -422,6 +521,194 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
 </script>
 
 <style>
+  /* ---------- El club en fotos ---------- */
+  .mosaico {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: clamp(150px, 15vw, 230px);
+    gap: 18px;
+  }
+  .tesela-sala {
+    grid-column: span 4;
+    grid-row: span 2;
+  }
+  .tesela-jedpa {
+    grid-column: span 2;
+    grid-row: span 4;
+  }
+  .tesela-delegacion {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .tesela-aeropuerto1,
+  .tesela-aeropuerto2 {
+    grid-column: span 1;
+    grid-row: span 2;
+  }
+  .tesela {
+    min-width: 0;
+  }
+  .tesela-boton {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: var(--c-borde);
+    background: #141211;
+    box-shadow: var(--c-sombra);
+    cursor: zoom-in;
+    overflow: hidden;
+    transition:
+      transform 160ms var(--curva),
+      box-shadow 160ms var(--curva);
+  }
+  .tesela-boton img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 400ms var(--curva);
+  }
+  .tesela-boton:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 7px 7px 0 var(--c-tinta);
+  }
+  .tesela-boton:hover img {
+    transform: scale(1.04);
+  }
+  .tesela-boton:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--c-tinta);
+  }
+  .tesela-boton:focus-visible {
+    outline: 3px solid var(--c-naranja);
+    outline-offset: 3px;
+  }
+  .tesela-pie {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    max-width: calc(100% - 20px);
+    padding: 5px 9px;
+    background: #141211;
+    color: #fbf7f1;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-stretch: 105%;
+    line-height: 1.2;
+    text-align: left;
+  }
+  .galeria-club .fuente-nota {
+    margin-top: 18px;
+  }
+  /* Visor */
+  .visor {
+    max-width: min(1100px, 94vw);
+    max-height: 92vh;
+    padding: 0;
+    border: 3px solid #141211;
+    background: #141211;
+    box-shadow: 10px 10px 0 #f28a1e;
+    overflow: visible;
+  }
+  .visor::backdrop {
+    background: rgb(20 18 17 / 0.82);
+  }
+  .visor-figura {
+    margin: 0;
+  }
+  .visor-figura img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(92vh - 56px);
+    margin: 0 auto;
+    object-fit: contain;
+  }
+  .visor-figura img.entra {
+    animation: visor-entra 220ms var(--curva);
+  }
+  @keyframes visor-entra {
+    from {
+      opacity: 0.2;
+      transform: scale(0.985);
+    }
+  }
+  .visor-figura figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    color: #fbf7f1;
+    font-weight: 700;
+  }
+  .visor-cuenta {
+    font-variant-numeric: tabular-nums;
+    color: #f7a54a;
+  }
+  .visor-btn {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    border: 2px solid #141211;
+    background: #fbf7f1;
+    color: #141211;
+    font: 800 1.3rem/1 var(--sans);
+    cursor: pointer;
+    box-shadow: 3px 3px 0 #141211;
+  }
+  .visor-btn:hover {
+    background: #f28a1e;
+  }
+  .visor-cerrar {
+    top: -18px;
+    right: -18px;
+  }
+  .visor-ant,
+  .visor-sig {
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .visor-ant {
+    left: -24px;
+  }
+  .visor-sig {
+    right: -24px;
+  }
+  @media (max-width: 900px) {
+    /* Celular: carrusel deslizable con encaje */
+    .mosaico {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 0 4px 14px;
+      margin: 0 -4px;
+      scrollbar-width: thin;
+    }
+    .tesela {
+      flex: 0 0 82%;
+      aspect-ratio: 4 / 5;
+      scroll-snap-align: start;
+    }
+    .tesela-sala {
+      flex-basis: 92%;
+      aspect-ratio: 4 / 3;
+    }
+    .visor-ant {
+      left: 6px;
+    }
+    .visor-sig {
+      right: 6px;
+    }
+    .visor-cerrar {
+      top: 6px;
+      right: 6px;
+    }
+  }
   /* ---------- Sistema «Cartel de torneo» (ver propuesta-cartel/DESIGN.md) ---------- */
   .cartel {
     --c-papel: #fbf7f1;

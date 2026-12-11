@@ -1,0 +1,45 @@
+{
+  "_nota": "Fotos REALES del club, tomadas del Facebook oficial (facebook.com/ACMokewa), pedido de JP el 11-dic-2026. Solo se usan las que el propio club publicó con los ojos de los menores cubiertos (lentes pixelados) y una toma amplia de torneo donde nadie sale en primer plano. Las de primer plano de menores sin cubrir NO se usan hasta tener la autorización escrita de los padres (regla de la página de Privacidad). Archivos en public/fotos/club-<id>-{1200,640}.webp.",
+  "fotos": [
+    {
+      "id": "sala",
+      "alt": "Sala del torneo Simón Bolívar Cup con varias mesas de ajedrez y jugadores en plena partida",
+      "pie": "Simón Bolívar Cup · 23 de octubre de 2026",
+      "ancho": 1200,
+      "alto": 481,
+      "fuente": "https://www.facebook.com/photo.php?fbid=1603739435106202"
+    },
+    {
+      "id": "jedpa",
+      "alt": "Alumna del club con el buzo de Mokewa en los Juegos Escolares, entre partidas",
+      "pie": "Nuestros alumnos · Juegos Escolares",
+      "ancho": 674,
+      "alto": 1200,
+      "fuente": "https://www.facebook.com/photo.php?fbid=1603739568439522"
+    },
+    {
+      "id": "delegacion",
+      "alt": "Delegación del club con el buzo de Mokewa junto al letrero de bienvenida de los Juegos Escolares",
+      "pie": "La delegación en los Juegos Escolares",
+      "ancho": 1200,
+      "alto": 1032,
+      "fuente": "https://www.facebook.com/photo.php?fbid=1603739651772847"
+    },
+    {
+      "id": "aeropuerto1",
+      "alt": "Alumna del club con el buzo de Mokewa en la fila del aeropuerto, lista para viajar",
+      "pie": "De viaje a competir",
+      "ancho": 1200,
+      "alto": 1200,
+      "fuente": "https://www.facebook.com/photo.php?fbid=1603739771772835"
+    },
+    {
+      "id": "aeropuerto2",
+      "alt": "Alumno del club con el buzo de Mokewa en el aeropuerto, junto a una acompañante, antes de viajar",
+      "pie": "Rumbo al torneo",
+      "ancho": 1200,
+      "alto": 1200,
+      "fuente": "https://www.facebook.com/photo.php?fbid=1603739758439503"
+    }
+  ]
+}
