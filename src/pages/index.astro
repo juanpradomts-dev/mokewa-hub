@@ -210,7 +210,6 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
       <div class="envoltura">
         <div class="cabeza-seccion">
           <div>
-            <p class="etiqueta">El club en fotos</p>
             <h2 id="h-fotos" class="h2">Así se vive Mokewa</h2>
           </div>
           <a class="enlace-flecha" href={FACEBOOK} rel="noopener" target="_blank">Más fotos en Facebook →</a>
@@ -250,11 +249,10 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     </section>
 
     <!-- 4. DEL PEÓN A LA CORONA: tabla de clasificación -->
-    <section class="c-seccion peon" aria-labelledby="h-peon">
+    <section class="c-seccion peon" data-carril aria-labelledby="h-peon">
       <div class="envoltura">
         <div class="cabeza-seccion">
           <div>
-            <p class="etiqueta">Por qué Mokewa</p>
             <h2 id="h-peon" class="h2">Del peón a la corona</h2>
           </div>
           <p class="bajada-seccion">En ajedrez, el peón que cruza el tablero corona. Así avanza cada alumno en el club.</p>
@@ -270,7 +268,6 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
         </table>
         <div class="ganadores">
           <div>
-            <p class="etiqueta">Ganadores recientes</p>
             <h3>Ellos ya coronaron</h3>
             <p>Campeones de los últimos torneos presenciales del club.</p>
           </div>
@@ -292,7 +289,7 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     </section>
 
     <!-- 5. LO QUE PREGUNTAN LAS FAMILIAS -->
-    <section class="c-seccion" aria-labelledby="h-preguntas">
+    <section class="c-seccion" data-carril aria-labelledby="h-preguntas">
       <div class="envoltura">
         <div class="cabeza-seccion">
           <h2 id="h-preguntas" class="h2">Lo que preguntan las familias</h2>
@@ -1068,7 +1065,7 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
   }
   .sello {
     position: absolute;
-    right: calc(clamp(120px, 10vw, 160px) * -0.38);
+    right: calc(clamp(120px, 10vw, 160px) * -0.22);
     top: calc(clamp(120px, 10vw, 160px) * -0.34);
     z-index: 3;
     width: clamp(120px, 10vw, 160px);
@@ -1188,7 +1185,17 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
      scroll sin tapar nada. Mismo ancho que la pista donde aterriza (150 px) + aire. */
   @media (min-width: 1100px) {
     [data-carril] > .envoltura {
+      position: relative;
       padding-right: calc(var(--c-margen) + 190px);
+    }
+    /* La pista vive en la franja: así el caballo baja y aterriza fuera del contenido */
+    .peon .cabeza-seccion {
+      grid-template-columns: 1fr auto;
+    }
+    .peon .pista {
+      position: absolute;
+      top: 0;
+      right: var(--c-margen);
     }
   }
   .cabeza-seccion {

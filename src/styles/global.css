@@ -31,7 +31,8 @@
   --titulo: "Archivo Variable", "Arial Narrow", "Segoe UI", sans-serif;
   --sans: "Archivo Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
   --angosto: 80%; /* ancho de los títulos (eje wdth de Archivo: 62–125 %) */
-  --ancho: 1120px;
+  --ancho: 1440px;
+  --margen-pag: clamp(20px, 5vw, 72px); /* el mismo margen lateral que la portada (--c-margen) */
   /* Movimiento: los mismos tiempos y curvas en toda la web */
   --t-rapido: 0.15s;
   --t-medio: 0.25s;
@@ -110,12 +111,7 @@ p {
   width: 100%;
   max-width: var(--ancho);
   margin: 0 auto;
-  padding: 0 16px;
-}
-@media (min-width: 720px) {
-  .contenedor {
-    padding: 0 28px;
-  }
+  padding: 0 var(--margen-pag);
 }
 .seccion {
   padding: 40px 0;
@@ -1339,4 +1335,11 @@ body main > .seccion.club-cabeza:first-child .bajada {
 .wsp-boton {
   border: var(--borde-cartel);
   box-shadow: var(--sombra);
+}
+
+/* Distribución (11-dic-2026, impeccable layout): la primera sección después de la banda naranja
+   tenía 8 px de aire (regla .seccion + .seccion) y quedaba pegada a la banda. */
+body main > .seccion.cabeza:first-child + .seccion,
+body main > .seccion.club-cabeza:first-child + .seccion {
+  padding-top: clamp(40px, 5vw, 64px);
 }
