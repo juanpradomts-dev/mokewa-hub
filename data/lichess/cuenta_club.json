@@ -47,8 +47,9 @@
   "puzzle": {
    "games": 1071,
    "rating": 1888,
-   "rd": 109,
-   "prog": 0
+   "rd": 110,
+   "prog": 0,
+   "prov": true
   },
   "racer": {
    "runs": 3,
