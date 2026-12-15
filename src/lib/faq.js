@@ -23,7 +23,7 @@ export function gruposFaq(b) {
           ? { id: "edad", p: "¿Desde qué edad pueden empezar?", r: `Desde ${edad}.` }
           : { id: "edad", p: "¿Desde qué edad pueden empezar?", r: "Cuéntanos la edad de tu hijo o hija y te decimos con qué grupo empezaría.", enlace: contacto },
         precio
-          ? { id: "precio", p: "¿Cuánto cuesta y cuáles son los horarios?", r: `Mensualidad: ${precio}. Los horarios de cada grupo están en sus tarjetas.` }
+          ? { id: "precio", p: "¿Cuánto cuesta y cuáles son los horarios?", r: `La mensualidad es de ${precio}. Consulta el horario del nivel que te interesa.`, enlace: contacto }
           : { id: "precio", p: "¿Cuánto cuesta y cuáles son los horarios?", r: "Pídenos los horarios y precios vigentes y te los enviamos.", enlace: contacto },
         ...(sede ? [{ id: "donde", p: "¿Dónde queda el club?", r: `En ${sede}.`, enlace: mapa ? { href: mapa, texto: "Ver en Google Maps", externo: true } : undefined }] : []),
         { id: "en-casa", p: "¿Se puede practicar en casa?", r: "Sí: el club tiene un equipo gratuito en Lichess donde se juegan torneos en línea desde el celular.", enlace: { href: club.equipo.url, texto: "Equipo en Lichess", externo: true } },

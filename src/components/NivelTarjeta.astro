@@ -36,24 +36,22 @@ const mensaje = `Hola, quisiera saber el horario y el precio del nivel ${n.nombr
     <Dato clase="nivel-edad" etiqueta="Edad sugerida" campo={n.edad} />
   </div>
   <p class="nivel-para">{n.para}</p>
-  {aprende.length > 0 && (
-    <ul class="nivel-aprende" data-lista={campoAprende} data-propuesta={esProduccion ? undefined : propuesta.join("\n")}>
+  <ul hidden={!aprende.length} class="nivel-aprende" data-lista={campoAprende} data-propuesta={esProduccion ? undefined : propuesta.join("\n")}>
       {aprende.map((a) => <li>{a}</li>)}
-    </ul>
-  )}
+  </ul>
   {!confirmado.length && !esProduccion && <span class="chip-propuesta" data-sin-campo={campoAprende}>Temas: propuesta · por confirmar</span>}
   <div class="nivel-pie">
-    <div class="nivel-horario" data-si-campos={`${n.horario} precio_mensual`} hidden={!hayHorario}>
+    <div class="nivel-horario">
       <Dato etiqueta="Horario" campo={n.horario} />
       <Dato etiqueta="Mensualidad" campo="precio_mensual" />
     </div>
     <BotonContacto
       variante="secundario"
-      accion={hayHorario ? `Inscribirme en ${n.nombre}` : n.accion}
+      accion={hayHorario ? `Consultar cupo en ${n.nombre}` : n.accion}
       mensaje={mensaje}
       clase="nivel-boton"
       data-segun={`${n.horario} precio_mensual`}
-      data-accion-con={`Inscribirme en ${n.nombre}`}
+      data-accion-con={`Consultar cupo en ${n.nombre}`}
       data-accion-sin={n.accion}
     />
   </div>
@@ -184,7 +182,7 @@ const mensaje = `Hola, quisiera saber el horario y el precio del nivel ${n.nombr
     display: grid;
     gap: 4px;
   }
-  .nivel-horario[hidden] {
+  .nivel-horario:not(:has(:global(.dato:not([hidden])))) {
     display: none;
   }
   .nivel-pie :global(.nivel-boton) {

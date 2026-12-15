@@ -1,4 +1,6 @@
 ---
+import Apertura from "../components/Apertura.astro";
+import Dato from "../components/Dato.astro";
 import Base from "../layouts/Base.astro";
 import BotonContacto from "../components/BotonContacto.astro";
 import club from "../data/club.json";
@@ -21,21 +23,24 @@ const fichaPreguntas = indexar
   : null;
 ---
 
-<Base titulo="Academia" seccion="academia" descripcion="Clases de ajedrez en Moquegua: básico, intermedio y avanzado. Horarios, precios e inscripción.">
+<Base titulo="Clases de ajedrez en Moquegua" seccion="academia" descripcion="Encuentra tu nivel de ajedrez en Mokewa, desde las primeras jugadas hasta la preparación para torneos. Consulta horarios, mensualidad y cupos en Moquegua.">
   {fichaPreguntas && <script type="application/ld+json" slot="head" set:html={fichaPreguntas} />}
-  <section class="seccion cabeza">
-    <div class="contenedor">
-      <p class="antetitulo">Academia</p>
-      <h1>Aprende ajedrez en Mokewa</h1>
-      <p class="bajada">
-        Básico, intermedio y avanzado: cada alumno aprende y compite a su ritmo.
-      </p>
-      <div class="grupo-botones">
-        <BotonContacto accion="Quiero inscribirme" mensaje="Hola, quisiera inscribir a mi hijo/a en la academia de ajedrez. ¿Qué horarios tienen?" />
-        <a class="boton boton-secundario" href="#preguntas">Preguntas frecuentes</a>
-      </div>
+  <Apertura foto="academia">
+    <p class="antetitulo">Academia</p>
+    <h1>Aprende ajedrez en Mokewa</h1>
+    <p class="bajada">
+      ¿Empiezas desde cero? Elige Básico. Si ya juegas, cuéntanos tu experiencia para recomendarte un grupo y confirmar el horario de tu primera visita.
+    </p>
+    <div class="datos-inicio">
+      <Dato etiqueta="Sede" campo="sede" />
+      <Dato etiqueta="Edad mínima" campo="edad_minima" />
+      <Dato etiqueta="Mensualidad" campo="precio_mensual" />
     </div>
-  </section>
+    <div class="grupo-botones">
+      <BotonContacto accion="Consultar precios y horarios" mensaje="Hola, quisiera saber la edad mínima, los precios, los horarios y los cupos de la academia de ajedrez." />
+      <a class="boton boton-secundario" href="#preguntas">Preguntas frecuentes</a>
+    </div>
+  </Apertura>
 
   <section class="seccion">
     <div class="contenedor rejilla rejilla-3">
@@ -74,9 +79,7 @@ const fichaPreguntas = indexar
 </Base>
 
 <style>
-  .cabeza {
-    background: linear-gradient(180deg, #fde7d1, var(--fondo) 70%);
-  }
+  .datos-inicio { display: grid; gap: .4rem; margin-block: 1rem; }
   .faq {
     display: grid;
     gap: 28px;

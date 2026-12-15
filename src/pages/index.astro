@@ -15,17 +15,20 @@ import { NIVELES } from "../lib/niveles.js";
 import { valor } from "../lib/contenido.js";
 import historia from "../data/historia.json";
 import fotosAmbiente from "../data/fotos-ambiente.json";
+import FotoEditorial from "../components/FotoEditorial.astro";
 import fotosClub from "../data/fotos-club.json";
 import { FACEBOOK } from "../lib/contacto.js";
 
 const b = import.meta.env.BASE_URL.replace(/\/$/, "");
 const mapa = valor("mapa");
+const galeria = fotosClub.fotos.filter((f) => f.autorizada);
+const portada = fotosAmbiente.fotos.find((f) => f.id === "jugada")!;
 // Cifras de la historia presencial (Chess-Results): las mismas del «Archivo del club» de Torneos.
 const torneosPresenciales = historia.torneos.length;
-const campeones = new Set(historia.torneos.flatMap((e) => e.campeones.map((c) => c.nombre)).filter((n) => !n.startsWith("Equipo"))).size;
+const ocultos = new Set<string>(historia.ocultar ?? []);
+const campeones = new Set(historia.torneos.flatMap((e) => e.campeones.map((c) => c.nombre)).filter((n) => !n.startsWith("Equipo") && !ocultos.has(n))).size;
 // Prueba social real: los tres últimos campeones distintos (sin equipos ni nombres retirados), con su fecha.
 const MESES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Set", "Oct", "Nov", "Dic"];
-const ocultos = new Set<string>(historia.ocultar ?? []);
 const ultimos: { nombre: string; torneo: string; fecha: string; fechaTexto: string }[] = [];
 for (const e of [...historia.torneos].sort((x, y) => y.fecha.localeCompare(x.fecha)))
   for (const c of e.campeones)
@@ -52,14 +55,12 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
             <p class="bajada">Aprende, entrena y compite en torneos presenciales todo el año.</p>
             <div class="acciones">
               <BotonContacto cta />
-              <a class="boton boton-papel" href={`${b}/el-club/#historia`}>Nuestros campeones</a>
+              <a class="boton boton-papel" href={`${b}/torneos/`}>Ver torneos</a>
             </div>
           </div>
-          <!-- Foto real del club (Facebook oficial): alumno con el buzo de Mokewa jugando en los Juegos
-               Escolares Nacionales (JEDPA). Los lentes pixelados los puso el propio club. JP la eligió (9-dic-2026).
-               El sello va en la esquina de arriba y el caballo viajero nace montado en la de abajo. -->
           <figure class="foto-club">
             <div class="foto-club-marco">
+              {fotosClub.portada.autorizada ? (<>
               <img
                 src={`${b}/fotos/club-alumno-1080.webp`}
                 srcset={`${b}/fotos/club-alumno-600.webp 600w, ${b}/fotos/club-alumno-1080.webp 1080w`}
@@ -71,7 +72,16 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
                 decoding="async"
               />
               <span class="foto-club-etiqueta">Nuestros alumnos · Juegos Escolares</span>
-              <span class="foto-club-credito">Foto: <a href="https://www.facebook.com/ACMokewa/photos" rel="noopener" target="_blank">Facebook del club</a></span>
+              <span class="foto-club-credito">Foto: <a href={fotosClub.portada.fuente} rel="noopener" target="_blank">Facebook del club</a></span>
+              </>) : (<>
+                <img
+                  src={`${b}/fotos/${portada.id}-1200.webp`}
+                  srcset={`${b}/fotos/${portada.id}-640.webp 640w, ${b}/fotos/${portada.id}-1200.webp 1200w`}
+                  sizes="(max-width: 900px) 92vw, 520px"
+                  width="1200" height="900" alt={portada.alt} fetchpriority="high" decoding="async"
+                />
+                <span class="foto-club-credito"><a href={portada.fuente}>{portada.autor}</a> · <a href={portada.licencia_url}>{portada.licencia}</a></span>
+              </>)}
             </div>
             <div class="foto-club-adornos" aria-hidden="true">
           <!-- Caballo viajero (moneda 3D, aprobado por JP): flota, sigue al cursor y al bajar viaja girando
@@ -133,9 +143,12 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     <!-- 2. ACADEMIA: entradas de torneo -->
     <section class="c-seccion" id="academia" data-carril aria-labelledby="h-academia">
       <div class="envoltura">
-        <div class="cabeza-seccion">
-          <h2 id="h-academia" class="h2">Clases para empezar<br />y para competir</h2>
-          <a class="enlace-flecha" href={`${b}/academia/`}>Ver la academia →</a>
+        <div class="cabeza-seccion con-foto">
+          <div>
+            <h2 id="h-academia" class="h2">Clases para empezar<br />y para competir</h2>
+            <a class="enlace-flecha" href={`${b}/academia/`}>Ver la academia →</a>
+          </div>
+          <FotoEditorial foto="clases" formato="detalle" />
         </div>
         <!-- ¿Por dónde empezar?: dos preguntas eligen el nivel y lo resaltan (solo con JS; sin JS se ven los tres) -->
         <div class="elegir" data-elegir hidden>
@@ -174,7 +187,7 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
         <h2 id="h-club" class="frase">Un club que forma y <em>compite</em></h2>
         <div>
           <p>Somos un club de ajedrez que enseña a jugar y a competir, con torneos presenciales durante todo el año, también oficiales con rating FIDE.</p>
-          <a class="enlace-flecha" href={`${b}/el-club/#historia`}>Conoce nuestra historia →</a>
+          <a class="enlace-flecha" href={`${b}/el-club/#historia`}>Nuestros campeones →</a>
         </div>
       </div>
       <ul class="envoltura tira-fotos" role="list">
@@ -206,6 +219,7 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
 
     <!-- 3b. EL CLUB EN FOTOS: fotos reales del Facebook oficial (src/data/fotos-club.json).
          Mosaico en escritorio, carrusel en celular; al tocar una foto se abre en grande con anterior/siguiente. -->
+    {galeria.length > 0 && (
     <section class="c-seccion galeria-club" id="fotos" data-carril aria-labelledby="h-fotos">
       <div class="envoltura">
         <div class="cabeza-seccion">
@@ -215,7 +229,7 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
           <a class="enlace-flecha" href={FACEBOOK} rel="noopener" target="_blank">Más fotos en Facebook →</a>
         </div>
         <ul class="mosaico" role="list" data-mosaico>
-          {fotosClub.fotos.map((f, i) => (
+          {galeria.map((f, i) => (
             <li class={`tesela tesela-${f.id}`} style={`--n:${i}`}>
               <button type="button" class="tesela-boton" data-abrir={i} aria-label={`Ver en grande: ${f.pie}`}>
                 <img
@@ -233,7 +247,7 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
             </li>
           ))}
         </ul>
-        <p class="fuente-nota">Fotos del <a href={FACEBOOK} rel="noopener" target="_blank">Facebook oficial del club</a>. Solo usamos fotos que el club ya publicó; en las de cerca, los menores llevan los ojos cubiertos, como hace el club.</p>
+        <p class="fuente-nota">Fotos del <a href={FACEBOOK} rel="noopener" target="_blank">Facebook oficial del club</a>. <a href={`${b}/contacto/`}>Solicitar el retiro de una foto</a>.</p>
       </div>
 
       <!-- Visor: la foto en grande, con su pie, anterior/siguiente, flechas del teclado, deslizar y Esc -->
@@ -247,6 +261,7 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
         <button type="button" class="visor-btn visor-sig" data-visor-paso="1" aria-label="Foto siguiente">→</button>
       </dialog>
     </section>
+    )}
 
     <!-- 4. DEL PEÓN A LA CORONA: tabla de clasificación -->
     <section class="c-seccion peon" data-carril aria-labelledby="h-peon">
@@ -282,6 +297,7 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
               ))}
             </ol>
             <p class="fuente-nota">Fuente: clasificaciones públicas de cada torneo en Chess-Results. <a href={`${b}/torneos/`}>Ver los {torneosPresenciales} torneos →</a></p>
+            <p class="fuente-nota"><a href={`${b}/torneos/festival-mokewa-2026/`}>Festival Mokewa 2026 · Resultados por modalidad →</a></p>
           </div>
         </div>
         <Equipo />
@@ -291,9 +307,12 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     <!-- 5. LO QUE PREGUNTAN LAS FAMILIAS -->
     <section class="c-seccion" data-carril aria-labelledby="h-preguntas">
       <div class="envoltura">
-        <div class="cabeza-seccion">
-          <h2 id="h-preguntas" class="h2">Lo que preguntan las familias</h2>
-          <a class="enlace-flecha" href={`${b}/academia/#preguntas`}>Ver todas las preguntas →</a>
+        <div class="cabeza-seccion con-foto">
+          <div>
+            <h2 id="h-preguntas" class="h2">Lo que preguntan las familias</h2>
+            <a class="enlace-flecha" href={`${b}/academia/#preguntas`}>Ver todas las preguntas →</a>
+          </div>
+          <FotoEditorial foto="familias" formato="detalle" />
         </div>
         <dl class="preguntas">
           {destacadas.map((q) => (
@@ -386,11 +405,11 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
   }
 
   import { iniciarViaje } from "../lib/viajero.js";
-  iniciarViaje();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) iniciarViaje();
 
   // Fotos de ambiente: se revelan (gris → color) al entrar en pantalla; en celular, tocar una la endereza.
   const fotosCartel = document.querySelectorAll<HTMLElement>("[data-revela]");
-  if ("IntersectionObserver" in window) {
+  if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
     const ojo = new IntersectionObserver(
       (entradas) => {
         for (const e of entradas) {
@@ -488,13 +507,14 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
   }
 
   import { proximoTorneo } from "../lib/proximo.js";
-  import { todosLosTorneos, contenido, cupoTorneo, ocupados, alCambiar } from "../lib/store.js";
+  import { todosLosTorneos, resultadosPublicados, contenido, cupoTorneo, ocupados, alCambiar } from "../lib/store.js";
 
   // Próximo torneo con fecha. Sin ninguno, el bloque no aparece (nada de «próximamente»).
   const base = document.body.dataset.base ?? "";
   const caja = document.getElementById("proximo")!;
   function pintarProximo() {
-    const t = proximoTorneo(todosLosTorneos(), { veranoFecha: contenido("verano_fecha") });
+    const publicados = resultadosPublicados();
+    const t = proximoTorneo(todosLosTorneos().filter((t) => !publicados[t.id]), { veranoFecha: contenido("verano_fecha") });
     caja.hidden = !t;
     if (!t) return;
     const cupo = cupoTorneo(t.id);
@@ -570,6 +590,8 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     display: block;
     transition: transform 400ms var(--curva);
   }
+  .tesela-delegacion img { object-position: 50% 82%; scale: 1.24; transform-origin: center 88%; }
+  .tesela-aeropuerto1 img, .tesela-aeropuerto2 img { object-position: 50% 10%; }
   .tesela-boton:hover {
     transform: translate(-3px, -3px);
     box-shadow: 7px 7px 0 var(--c-tinta);
@@ -1019,7 +1041,7 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
       rotate: -2deg;
     }
     50% {
-      translate: 0 -12px;
+      translate: 0 -6px;
       rotate: 1.5deg;
     }
   }
@@ -1204,6 +1226,16 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     gap: 24px;
     align-items: end;
     margin-bottom: 48px;
+  }
+  .cabeza-seccion.con-foto {
+    align-items: center;
+    grid-template-columns: minmax(0,1.25fr) minmax(0,1fr);
+    gap: clamp(24px, 5vw, 72px);
+    margin-bottom: clamp(28px, 4vw, 50px);
+  }
+  .con-foto .enlace-flecha { display: inline-block; margin-top: 1.2rem; }
+  @media (max-width: 800px) {
+    .cabeza-seccion.con-foto { grid-template-columns: minmax(0,1fr); }
   }
   .h2 {
     margin: 10px 0 0;

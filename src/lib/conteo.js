@@ -24,7 +24,7 @@ export function paginaDe(ruta, base = "") {
 export function eventoDeEnlace(href) {
   const h = String(href ?? "");
   if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(h)) return "whatsapp";
-  if (/^mailto:/i.test(h)) return "correo";
+  if (/^mailto:/i.test(h) || h.startsWith("https://mail.google.com/mail/?view=cm&")) return "correo";
   if (/^https:\/\/(www\.|m\.)?(facebook\.com|m\.me)\//.test(h)) return "facebook";
   if (/google\.[a-z.]+\/maps\/dir\//.test(h)) return "como_llegar";
   return null;

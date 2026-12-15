@@ -103,7 +103,7 @@ Google: la oficial lleva `noindex` hasta que se cree la variable del repositorio
 - El «Torneo de Verano 2027» de ejemplo desaparece hasta que el club confirme su fecha (`verano_fecha`); entonces deja de decir «ejemplo».
 - «Acerca de la demo», el panel sin base de datos y el torneo de ejemplo redirigen al instante (`src/lib/redireccion.js`, en español).
 - Sin base de datos (`PUBLIC_SUPABASE_URL` y `PUBLIC_SUPABASE_ANON_KEY`, ver `src/lib/backend.js`), no hay inscripción en línea ni panel: la inscripción pasa al contacto del club, para que ninguna inscripción quede guardada solo en el navegador de un padre.
-- Con `PUBLIC_INDEXAR` distinto de `no` se indexa: `index, follow`, URL canónica, `robots.txt` con el sitemap, `sitemap.xml` y la ficha del club para Google (`SportsClub`, solo con datos verificados o confirmados). El panel y la página 404 nunca se indexan.
+- Solo con `PUBLIC_INDEXAR=si` se indexa: `index, follow`, URL canónica, `robots.txt` con el sitemap, `sitemap.xml` y la ficha del club para Google (`SportsClub`, solo con datos verificados o confirmados). El panel y la página 404 nunca se indexan.
 
 ### Datos del club: del panel a la web oficial
 

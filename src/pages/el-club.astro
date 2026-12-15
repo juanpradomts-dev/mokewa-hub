@@ -1,20 +1,19 @@
 ---
+import Apertura from "../components/Apertura.astro";
 import Base from "../layouts/Base.astro";
 import LineaTiempo from "../components/club/LineaTiempo.astro";
 import Comunidad from "../components/club/Comunidad.astro";
 ---
 
-<Base titulo="El Club" seccion="club" descripcion="Historia del Ajedrez Club Mokewa: sus logros en torneos presenciales y su comunidad.">
-  <section class="seccion club-cabeza">
-    <div class="contenedor">
-      <p class="antetitulo">El Club</p>
-      <h1>El club por dentro</h1>
-      <nav class="subnav" aria-label="Secciones de El Club">
-        <a href="#historia">Nuestra historia</a>
-        <a href="#comunidad">Comunidad</a>
-      </nav>
-    </div>
-  </section>
+<Base titulo="Historia y campeones de Mokewa" seccion="club" descripcion="Recorre los torneos presenciales de Mokewa desde 2022, consulta sus campeones y conoce la comunidad del club en Lichess.">
+  <Apertura foto="club">
+    <p class="antetitulo">El Club</p>
+    <h1>El club por dentro</h1>
+    <nav class="subnav" aria-label="Secciones de El Club">
+      <a href="#historia">Nuestra historia</a>
+      <a href="#comunidad">Comunidad</a>
+    </nav>
+  </Apertura>
 
   <section class="seccion bloque" id="historia">
     <div class="contenedor"><LineaTiempo /></div>
@@ -26,14 +25,8 @@ import Comunidad from "../components/club/Comunidad.astro";
 </Base>
 
 <style>
-  .club-cabeza {
-    padding-bottom: 24px;
-    background: linear-gradient(180deg, #fde7d1, var(--fondo));
-  }
-  .club-cabeza h1 {
-    margin-bottom: 16px;
-  }
   .subnav {
+    margin-top: 1.5rem;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;

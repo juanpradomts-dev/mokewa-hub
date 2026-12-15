@@ -1,0 +1,53 @@
+---
+import GuiaTorneo from "../../layouts/GuiaTorneo.astro";
+import agenda from "../../data/agenda-peru.json";
+import { isoHoy } from "../../lib/proximo.js";
+const hoy = isoHoy();
+const fecha = new Intl.DateTimeFormat("es-PE", { timeZone: "America/Lima", day: "numeric", month: "long", year: "numeric" });
+const proximos = agenda.filter((t) => t.fecha >= hoy).sort((a, b) => a.fecha.localeCompare(b.fecha));
+const b = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+<GuiaTorneo foto="guia" titulo="Cómo jugar tu primer torneo de ajedrez en Perú" descripcion="Aprende a buscar torneos de ajedrez en Perú, leer las bases, elegir categoría y consultar tus rivales y resultados en Chess-Results con ejemplos de Moquegua.">
+  <p>Si ya juegas partidas en casa y quieres competir, empieza por dos datos que suelen decidir si puedes participar: la categoría y la hora de la primera ronda. Un mismo festival puede tener varias listas de inscritos y distintos horarios.</p>
+  <section id="agenda">
+    <h2>Calendario de torneos de ajedrez en Perú</h2>
+    {proximos.length > 0 && <>
+      <p>Estas convocatorias son de otros organizadores. Revisa las bases y confirma el cupo antes de viajar.</p>
+      <ul>
+        {proximos.map((t) => (
+          <li>
+            <time datetime={t.fecha}>{fecha.format(new Date(`${t.fecha}T12:00:00-05:00`))}</time>
+            <a href={`https://chess-results.com/tnr${t.id}.aspx?lan=2`}>{t.torneo} ↗</a>
+            <span>{t.lugar} · {t.ritmo}</span>
+          </li>
+        ))}
+      </ul>
+    </>}
+    <p>Consulta las <a href={`${b}/torneos/`}>convocatorias de Mokewa en Moquegua</a> y el <a href="https://chess-results.com/fed.aspx?fed=PER&lan=2">listado nacional en Chess-Results</a> para ver más ciudades y fechas.</p>
+  </section>
+  <h2>¿Dónde encuentro torneos en mi ciudad?</h2>
+  <p>En el listado nacional, busca el nombre de tu ciudad o del club. Verás también torneos terminados. Abre la ficha y comprueba la fecha de juego, que puede ser distinta de la última actualización de los resultados.</p>
+  <p>Si viajas desde otra ciudad, confirma la dirección de juego con el organizador. Algunos torneos se disputan fuera de la sede habitual del club.</p>
+  <h2>¿En qué categoría puedo jugar?</h2>
+  <p>Lee las bases de la edición que te interesa. En una categoría por edad como Sub-12, comprueba qué años de nacimiento admite. Si el torneo indica un límite de rating, pregunta qué lista se utiliza y si aceptan jugadores que aún no tienen puntuación.</p>
+  <p>Busca también el ritmo. En una partida de 10 + 2, por ejemplo, cada jugador empieza con diez minutos y recibe dos segundos después de cada jugada. El número de rondas y los descansos te ayudarán a calcular cuánto tiempo reservar.</p>
+  <h2>¿Qué confirmo antes de inscribirme?</h2>
+  <p>Pide las bases, el importe, el cierre de inscripciones y la hora de acreditación. Si viajas con un menor, consulta los requisitos del acompañante. Puedes escribir al organizador con este mensaje.</p>
+  <blockquote>Hola, quiero jugar mi primer torneo. ¿Qué categoría me corresponde, qué documentos debo llevar y cómo confirmo que tengo una plaza?</blockquote>
+  <h2>¿Dónde veo mi mesa y mis resultados?</h2>
+  <p>En Chess-Results, abre la modalidad exacta y busca «Emparejamientos por mesas» para la ronda que vas a jugar. Localiza tu nombre y comprueba el número de mesa, el rival y el color. Al terminar, revisa el resultado de la partida y la clasificación de esa ronda.</p>
+  <p>Prueba con el <a href={`${b}/torneos/festival-mokewa-2026/`}>Festival Mokewa 2026</a>. El blitz del sábado y el IRT Blitz del domingo tienen fichas independientes. Elegir el día correcto evita buscar tu nombre en otra competencia.</p>
+  <p>Si recién aprendes a mover las piezas, consulta los <a href={`${b}/academia/`}>niveles de la academia</a> o <a href={`${b}/contacto/`}>pregunta al club</a> qué actividad te conviene para empezar.</p>
+</GuiaTorneo>
+<style>
+  #agenda { scroll-margin-top: 6rem; }
+  ul { list-style: none; padding: 0; }
+  li { border-top: 1px solid currentColor; display: grid; gap: .25rem; padding: 1rem 0; }
+  li a { font-weight: 800; }
+  time { font-size: .9rem; font-weight: 700; }
+  @media (min-width: 820px) {
+    li { grid-template-columns: 14rem 1fr; }
+    li span { grid-column: 2; }
+  }
+  blockquote { margin: 1.25rem 0; border-left: 5px solid #f28a1e; padding-left: 1.2rem; font-weight: 650; max-width: 60ch; }
+</style>

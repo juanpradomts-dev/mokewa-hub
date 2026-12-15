@@ -97,12 +97,12 @@ test("ocultos: no aparecen en listados pero siguen contando", () => {
   assert.equal(club.records.mas_torneos.sensible, true);
 });
 
-test("contacto: sin número dice «Enviar mensaje» y abre Messenger del club (no el muro); con número, WhatsApp", () => {
+test("contacto: sin número dice «Escribir por Messenger» y abre Messenger del club (no el muro); con número, WhatsApp", () => {
   const sin = enlaceContacto(null, "Hola");
   assert.equal(sin.tipo, "facebook");
   assert.equal(sin.href, MESSENGER);
   assert.match(sin.href, /^https:\/\/m\.me\//);
-  assert.equal(sin.texto, "Enviar mensaje");
+  assert.equal(sin.texto, "Escribir por Messenger");
   assert.doesNotMatch(sin.texto + sin.aria, /whatsapp/i);
   assert.equal(enlaceContacto("12345", "Hola").tipo, "facebook");
   const con = enlaceContacto("987 654 321", "Hola, ¿horarios?");

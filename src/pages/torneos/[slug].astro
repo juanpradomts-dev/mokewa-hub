@@ -1,0 +1,53 @@
+---
+import GuiaTorneo from "../../layouts/GuiaTorneo.astro";
+import { archivo } from "../../lib/archivo.js";
+
+export function getStaticPaths() {
+  return archivo.map((evento) => ({ params: { slug: evento.slug }, props: { evento } }));
+}
+
+interface Props { evento: (typeof archivo)[number] }
+const { evento } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/$/, "");
+const titulo = `${evento.torneo} · ${evento.fecha}`;
+const descripcion = `Resultados de ${evento.torneo} en ${evento.fecha}, organizado por Ajedrez Club Mokewa. Consulta ${evento.fuentes.length > 1 ? "las clasificaciones" : "la clasificación"} en Chess-Results.`;
+const mismoAnio = archivo.filter((e) => e.anio === evento.anio && e.slug !== evento.slug);
+---
+<GuiaTorneo titulo={titulo} descripcion={descripcion}>
+  <p class="antetitulo">Archivo presencial · Ajedrez Club Mokewa</p>
+  {evento.ritmos.length > 0 && <p>Ritmo de juego · {evento.ritmos.map((r) => r.nombre).join(" y ")}</p>}
+  {evento.campeones.length > 0 && (
+    <section class="palmares" data-nosnippet>
+      <h2>{evento.campeones.length === 1 ? "Campeón" : "Campeones"}</h2>
+      <ul>
+        {evento.campeones.map((c) => (
+          <li><strong>{c.nombre}</strong>{c.categoria && <span>{c.categoria}</span>}</li>
+        ))}
+      </ul>
+    </section>
+  )}
+  <h2>Resultados en Chess-Results</h2>
+  {evento.fuentes.length > 1 ? (
+    <p>Elige la categoría o la fecha que jugaste para consultar tu puesto, tus rivales y los puntos de cada ronda.</p>
+  ) : (
+    <p>Abre la clasificación de {evento.torneo} y elige un puesto para consultar los rivales y los puntos de cada ronda.</p>
+  )}
+  <div class="cuadros">
+    {evento.fuentes.map((url, i) => <a href={url}>{evento.fuentes.length === 1 ? "Clasificación final" : (evento.categorias[i] ?? `Cuadro ${i + 1}`)} ↗</a>)}
+  </div>
+  {mismoAnio.length > 0 && <section>
+    <h2>También en {evento.anio}</h2>
+    <ul>{mismoAnio.map((e) => <li><a href={`${b}/torneos/${e.slug}/`}>{e.torneo} · {e.mes}</a></li>)}</ul>
+  </section>}
+  <p><a href={`${b}/torneos/#archivo`}>Ver el archivo completo →</a></p>
+</GuiaTorneo>
+
+<style>
+  .palmares { background: #fff; border: 2px solid #141211; box-shadow: 5px 5px #141211; padding: 1.3rem; }
+  .palmares h2 { margin: 0; }
+  .palmares ul { padding: 0; margin: 0; list-style: none; }
+  .palmares li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; padding: .6rem 0; border-top: 1px solid #d6cabd; }
+  .palmares span { border-left: 4px solid #f28a1e; padding-left: .65rem; }
+  .cuadros { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+  a { display: inline-block; padding-block: .5rem; font-weight: 700; }
+</style>

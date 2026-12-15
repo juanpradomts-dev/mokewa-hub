@@ -1,0 +1,38 @@
+---
+import GuiaTorneo from "../../layouts/GuiaTorneo.astro";
+const b = import.meta.env.BASE_URL.replace(/\/$/, "");
+const modalidades = [
+  { nombre: "Clásicas", fecha: "11 al 13 de diciembre", id: 1563910 },
+  { nombre: "Blitz del sábado", fecha: "12 de diciembre", id: 1564294 },
+  { nombre: "IRT Rápidas", fecha: "12 de diciembre", id: 1563914 },
+  { nombre: "IRT Blitz", fecha: "13 de diciembre", id: 1563917 },
+  { nombre: "Ajedrez 960", fecha: "13 de diciembre", id: 1563922 },
+  { nombre: "Multipiezas", fecha: "13 de diciembre", id: 1563929 },
+];
+---
+<GuiaTorneo foto="festival" titulo="Festival de Ajedrez Mokewa 2026" descripcion="Consulta las seis modalidades del Festival de Ajedrez Mokewa del 11 al 13 de diciembre en Moquegua, Perú. Emparejamientos y clasificaciones en Chess-Results.">
+  <p>Del 11 al 13 de diciembre de 2026, Ajedrez Club Mokewa organizó en Moquegua un festival con seis competencias. Para consultar una partida, abre la modalidad que jugaste y elige la ronda en Chess-Results.</p>
+  <h2>Resultados por modalidad</h2>
+  <p>Hubo dos competencias de blitz. Si jugaste el sábado por la mañana, elige «Blitz del sábado». El IRT Blitz corresponde al domingo.</p>
+  <ul>
+    {modalidades.map(({ nombre, fecha, id }) => (
+      <li>
+        <a href={`https://chess-results.com/tnr${id}.aspx?lan=2`}>
+          <strong>{nombre}</strong> <span>{fecha}</span> <span aria-hidden="true">↗</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p>Para conocer los puestos finales, busca la clasificación de la última ronda. El ranking inicial muestra el orden de salida de los participantes.</p>
+  <p><a href={`${b}/torneos/ajedrez-en-peru/`}>Cómo buscar tu próximo torneo en Perú →</a></p>
+</GuiaTorneo>
+<style>
+  ul { padding: 0; list-style: none; margin: 1.5rem 0; border-top: 2px solid currentColor; }
+  li { border-bottom: 1px solid currentColor; }
+  li a { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: .8rem; padding: 1rem .5rem; color: inherit; text-decoration: none; }
+  li a:is(:hover, :focus-visible) { background: #f28a1e; color: #141211; }
+  @media (max-width: 540px) {
+    li a { grid-template-columns: 1fr auto; gap: .2rem; }
+    li a span:last-child { grid-column: 2; grid-row: 1 / 3; }
+  }
+</style>

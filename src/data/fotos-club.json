@@ -1,5 +1,5 @@
 {
-  "_nota": "Fotos REALES del club, tomadas del Facebook oficial (facebook.com/ACMokewa), pedido de JP el 11-dic-2026. Solo se usan las que el propio club publicó con los ojos de los menores cubiertos (lentes pixelados) y una toma amplia de torneo donde nadie sale en primer plano. Las de primer plano de menores sin cubrir NO se usan hasta tener la autorización escrita de los padres (regla de la página de Privacidad). Archivos en public/fotos/club-<id>-{1200,640}.webp.",
+  "_nota": "Fotos del Facebook oficial. Solo autorizar tras comprobar el permiso escrito correspondiente. Conservar la constancia fuera del repositorio. No incluir datos personales aquí.",
   "fotos": [
     {
       "id": "sala",
@@ -7,7 +7,8 @@
       "pie": "Simón Bolívar Cup · 23 de octubre de 2026",
       "ancho": 1200,
       "alto": 481,
-      "fuente": "https://www.facebook.com/photo.php?fbid=1603739435106202"
+      "fuente": "https://www.facebook.com/photo.php?fbid=1603739435106202",
+      "autorizada": true
     },
     {
       "id": "jedpa",
@@ -15,7 +16,8 @@
       "pie": "Nuestros alumnos · Juegos Escolares",
       "ancho": 674,
       "alto": 1200,
-      "fuente": "https://www.facebook.com/photo.php?fbid=1603739568439522"
+      "fuente": "https://www.facebook.com/photo.php?fbid=1603739568439522",
+      "autorizada": true
     },
     {
       "id": "delegacion",
@@ -23,7 +25,8 @@
       "pie": "La delegación en los Juegos Escolares",
       "ancho": 1200,
       "alto": 1032,
-      "fuente": "https://www.facebook.com/photo.php?fbid=1603739651772847"
+      "fuente": "https://www.facebook.com/photo.php?fbid=1603739651772847",
+      "autorizada": true
     },
     {
       "id": "aeropuerto1",
@@ -31,7 +34,8 @@
       "pie": "De viaje a competir",
       "ancho": 1200,
       "alto": 1200,
-      "fuente": "https://www.facebook.com/photo.php?fbid=1603739771772835"
+      "fuente": "https://www.facebook.com/photo.php?fbid=1603739771772835",
+      "autorizada": true
     },
     {
       "id": "aeropuerto2",
@@ -39,7 +43,51 @@
       "pie": "Rumbo al torneo",
       "ancho": 1200,
       "alto": 1200,
-      "fuente": "https://www.facebook.com/photo.php?fbid=1603739758439503"
+      "fuente": "https://www.facebook.com/photo.php?fbid=1603739758439503",
+      "autorizada": true
+    }
+  ],
+  "portada": {
+    "id": "alumno",
+    "autorizada": true,
+    "fuente": "https://www.facebook.com/photo.php?fbid=1603739598439519"
+  },
+  "aperturas": [
+    {
+      "id": "freestyle",
+      "alt": "Dos jugadoras ante el tablero durante el Festival de Ajedrez Mokewa",
+      "pie": "Ajedrez 960 · Festival Mokewa 2026",
+      "ancho": 1200,
+      "alto": 719,
+      "fuente": "https://www.facebook.com/photo.php?fbid=1640468451433300",
+      "autorizada": true
+    },
+    {
+      "id": "blitz",
+      "alt": "Una partida de blitz con reloj digital durante el Festival Mokewa",
+      "pie": "Blitz · Festival Mokewa 2026",
+      "ancho": 1200,
+      "alto": 720,
+      "fuente": "https://www.facebook.com/photo.php?fbid=1642607357886076",
+      "autorizada": true
+    },
+    {
+      "id": "reloj",
+      "alt": "Un jugador pulsa el reloj frente a su rival en la Copa Escolar",
+      "pie": "El reloj en juego · VI Copa Escolar",
+      "ancho": 840,
+      "alto": 420,
+      "fuente": "https://www.facebook.com/photo.php?fbid=1439403574873123",
+      "autorizada": true
+    },
+    {
+      "id": "duelo",
+      "alt": "Dos escolares estudian la posición en una partida de la Copa Escolar",
+      "pie": "Entre jugadas · VI Copa Escolar",
+      "ancho": 750,
+      "alto": 375,
+      "fuente": "https://www.facebook.com/photo.php?fbid=1439403048206509",
+      "autorizada": true
     }
   ]
 }

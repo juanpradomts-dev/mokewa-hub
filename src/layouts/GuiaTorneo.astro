@@ -1,0 +1,50 @@
+---
+import Apertura from "../components/Apertura.astro";
+import Base from "./Base.astro";
+import { indexar } from "../lib/contenido.js";
+
+interface Props {
+  foto?: "guia" | "festival" | "archivo";
+  titulo: string;
+  descripcion: string;
+}
+const { titulo, descripcion, foto = "archivo" } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/$/, "");
+const enlaces = [
+  { nombre: "Inicio", ruta: `${b}/` },
+  { nombre: "Torneos", ruta: `${b}/torneos/` },
+];
+const ruta = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    ...enlaces.map(({ nombre, ruta }, i) => ({
+      "@type": "ListItem", position: i + 1, name: nombre, item: new URL(ruta, Astro.site).href,
+    })),
+    { "@type": "ListItem", position: enlaces.length + 1, name: titulo },
+  ],
+};
+---
+<Base titulo={titulo} descripcion={descripcion} seccion="torneos">
+  {indexar && <script type="application/ld+json" slot="head" set:html={JSON.stringify(ruta)} />}
+  <Apertura foto={foto} lectura>
+    <nav aria-label="Ruta de navegación">
+      {enlaces.map(({ nombre, ruta }) => <><a href={ruta}>{nombre}</a><span aria-hidden="true"> / </span></>)}
+      <span aria-current="page">{titulo}</span>
+    </nav>
+    <h1 id="titulo-guia">{titulo}</h1>
+  </Apertura>
+  <article class="seccion" aria-labelledby="titulo-guia">
+    <div class="contenedor lectura">
+      <slot />
+    </div>
+  </article>
+</Base>
+
+<style>
+  nav { margin-bottom: 1.25rem; font-weight: 650; }
+  nav a { color: inherit; }
+  .lectura { max-width: 940px; font-size: 1.1rem; line-height: 1.65; }
+  .lectura :global(p) { max-width: 68ch; }
+  .lectura :global(h2) { margin: 1.4em 0 .4em; font-size: clamp(1.45rem, 4vw, 2rem); }
+</style>

@@ -50,7 +50,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: 5rem;
-  scroll-padding-bottom: 96px; /* lo enfocado con el teclado no queda debajo del botón de WhatsApp */
+  scroll-padding-bottom: 96px; /* lo enfocado con el teclado no queda debajo del botón de contacto */
   scroll-behavior: smooth; /* responde a un clic: va para todos (también con «reducir animaciones») */
 }
 body {
@@ -271,7 +271,8 @@ main:focus {
   font-weight: 540;
   font-size: 0.97rem;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: 0;
+  position: relative;
   transition:
     background-color 0.2s,
     color 0.2s;
@@ -337,7 +338,8 @@ main:focus {
   gap: 6px;
   min-height: 44px;
   padding: 0 12px;
-  border-radius: 8px;
+  border-radius: 0;
+  position: relative;
   color: var(--tinta);
   text-decoration: none;
   font-weight: 540;
@@ -783,7 +785,7 @@ textarea[aria-invalid="true"] {
   border-top: 6px solid transparent;
   border-image: repeating-linear-gradient(90deg, var(--oro) 0 12px, #1a1714 12px 24px) 6; /* fila de casillas, como el eje de la historia */
 }
-/* En celular el botón flotante de WhatsApp queda sobre el pie: el final del pie le deja su espacio */
+/* En celular el botón flotante de contacto queda sobre el pie: el final del pie le deja su espacio */
 @media (max-width: 719px) {
   .pie {
     padding-bottom: calc(92px + env(safe-area-inset-bottom));
@@ -925,57 +927,8 @@ textarea[aria-invalid="true"] {
 .boton-contacto:not([data-tipo="facebook"]) .ico-fb {
   display: none;
 }
-/* ---------- Botón flotante de WhatsApp (único botón flotante de la web) ---------- */
-.wsp {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 30;
-  display: grid;
-  justify-items: end;
-  gap: 10px;
-}
-.wsp-boton {
-  display: grid;
-  place-items: center;
-  width: 58px;
-  height: 58px;
-  border: 0;
-  border-radius: 50%;
-  background: #1f8a4c;
-  color: #fff;
-  cursor: pointer;
-  box-shadow: 0 8px 22px rgb(0 0 0 / 0.25);
-  transition:
-    transform 0.2s,
-    filter 0.2s;
-}
-.wsp-boton:hover {
-  color: #fff;
-  transform: scale(1.06);
-  filter: brightness(0.95);
-}
-.wsp-boton[hidden] {
-  display: none;
-}
-.wsp-aviso {
-  order: -1;
-  max-width: 260px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: #fff;
-  border: 1px solid var(--linea);
-  box-shadow: 0 12px 30px rgb(0 0 0 / 0.18);
-  font-size: 0.88rem;
-}
-.wsp-aviso p {
-  margin: 0 0 6px;
-}
-.wsp-aviso a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 650;
+[data-dato][hidden], .nivel-aprende[hidden] {
+  display: none !important;
 }
 
 /* Enlace de contacto en texto (temas secundarios): sin ícono, con área táctil de 44 px */
@@ -1004,7 +957,7 @@ textarea[aria-invalid="true"] {
   background: #1f8a4c;
 }
 .contacto-flotante[data-tipo="facebook"] {
-  background: #1877f2;
+  background: #145fc4;
 }
 .contacto-flotante[data-tipo="correo"] {
   background: #a64b08;
@@ -1074,47 +1027,23 @@ textarea[aria-invalid="true"] {
    Solo con JavaScript (la clase la pone Base.astro); sin él, todo se ve de inmediato. */
 .con-aparicion [data-aparece] {
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(8px);
   transition:
     opacity var(--t-lento) var(--curva),
     transform 0.6s var(--curva);
-  transition-delay: calc(var(--i, 0) * 70ms);
+  transition-delay: calc(var(--i, 0) * 45ms);
 }
 .con-aparicion [data-aparece].visto {
   opacity: 1;
   transform: none;
 }
 
-/* Cambio de página suave (Chrome, Edge y Safari recientes; el resto cambia como siempre).
-   La cabecera, el pie y el botón de WhatsApp quedan fijos; solo el contenido se funde. */
-@view-transition {
-  navigation: auto;
-}
-.cabecera {
-  view-transition-name: cabecera;
-}
-.pie {
-  view-transition-name: pie;
-}
-.wsp {
-  view-transition-name: wsp;
-}
-::view-transition-old(root) {
-  animation: 0.18s var(--curva) both salir-pagina;
-}
-::view-transition-new(root) {
-  animation: 0.32s var(--curva) both entrar-pagina;
-}
-@keyframes salir-pagina {
-  to {
-    opacity: 0;
-  }
+/* La animación es local. Una navegación rápida no depende de capturar la página anterior. */
+@media (prefers-reduced-motion: no-preference) {
+  main { animation: 0.2s var(--curva) entrar-pagina; }
 }
 @keyframes entrar-pagina {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
+  from { opacity: 0.75; }
 }
 
 /* ---------- Impresión (constancia en PDF) ---------- */
@@ -1302,24 +1231,6 @@ h2 {
   background: #fbf7f1;
 }
 
-/* Cabecera de cada página interior: banda de afiche naranja */
-body main > .seccion.cabeza:first-child,
-body main > .seccion.club-cabeza:first-child {
-  --suave: #2a1a0e; /* texto secundario sobre naranja: 9,9:1 */
-  background: #f28a1e;
-  border-bottom: var(--borde-cartel);
-  padding-block: clamp(48px, 7vw, 96px);
-}
-body main > .seccion.cabeza:first-child h1,
-body main > .seccion.club-cabeza:first-child h1 {
-  font-size: clamp(3rem, 8vw, 6.4rem);
-  color: #141211;
-}
-body main > .seccion.cabeza:first-child .bajada,
-body main > .seccion.club-cabeza:first-child .bajada {
-  color: #2a1a0e;
-}
-
 /* Pie: tinta lisa */
 .pie {
   background: #141211;
@@ -1331,15 +1242,49 @@ body main > .seccion.club-cabeza:first-child .bajada {
   color: #f28a1e;
 }
 
-/* Botón flotante de WhatsApp con el borde y la sombra del cartel */
-.wsp-boton {
+/* Botón flotante de contacto con el borde y la sombra del cartel */
+.contacto-flotante {
   border: var(--borde-cartel);
   box-shadow: var(--sombra);
 }
 
-/* Distribución (11-dic-2026, impeccable layout): la primera sección después de la banda naranja
-   tenía 8 px de aire (regla .seccion + .seccion) y quedaba pegada a la banda. */
-body main > .seccion.cabeza:first-child + .seccion,
-body main > .seccion.club-cabeza:first-child + .seccion {
+main > .apertura-pagina + .seccion {
   padding-top: clamp(40px, 5vw, 64px);
+}
+.apertura-pagina :focus-visible { outline-color: #141211; }
+.boton-menu path { transform-origin: center; transform-box: view-box; }
+.boton-menu[aria-expanded="true"] path:first-child { transform: rotate(45deg) translateY(5px); }
+.boton-menu[aria-expanded="true"] path:nth-child(2) { opacity: 0; }
+.boton-menu[aria-expanded="true"] path:last-child { transform: rotate(-45deg) translateY(-5px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav a:not([aria-current])::after {
+    content: "";
+    position: absolute;
+    inset: auto 12px 6px;
+    height: 2px;
+    background: currentColor;
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform .23s var(--curva);
+  }
+  .nav a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+  .boton-menu path { transition: transform .22s var(--curva), opacity .16s; }
+  .menu-movil.abierto { animation: desplegar .2s var(--curva); }
+  .contacto-flotante { transition: translate .22s var(--curva), filter .18s; }
+  .contacto-flotante:is(:hover, :focus-visible) { translate: 0 -3px; }
+}
+@keyframes desplegar {
+  from { transform: translateY(-6px); opacity: .4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html, html * { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+  .con-aparicion [data-aparece] { opacity: 1; transform: none; }
 }

@@ -23,13 +23,14 @@ export const enlaceGmail = (correo, asunto, mensaje) =>
   `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(correo)}&su=${encodeURIComponent(asunto)}&body=${encodeURIComponent(mensaje)}`;
 
 /**
- * @param {string|null|{correo?: string|null, whatsapp?: string|null}} canales  WhatsApp (texto) o {correo, whatsapp}
+ * @param {string|null|{correo?: string|null, whatsapp?: string|null, flotante?: boolean}} canales  WhatsApp (texto) o {correo, whatsapp}
  * @param {string} mensaje   texto prellenado
- * @param {string} [accion]  texto fijo del botón («Pide informes»); sin él, uno según el canal
+ * @param {string} [accion]  texto fijo del botón («Consultar clases»); sin él, uno según el canal
  */
 export function enlaceContacto(canales, mensaje = "", accion = "") {
   const { correo, whatsapp } = typeof canales === "object" && canales !== null ? canales : { whatsapp: canales };
-  const email = correoValido(correo);
+  const numero = numeroWhatsapp(whatsapp);
+  const email = canales?.flotante && numero ? null : correoValido(correo);
   if (email) {
     const gmail = email.endsWith("@gmail.com");
     const texto = accion || "Enviar correo";
@@ -41,7 +42,6 @@ export function enlaceContacto(canales, mensaje = "", accion = "") {
       aria: `${texto} (abre ${gmail ? "Gmail" : "el correo"} con el mensaje escrito)`,
     };
   }
-  const numero = numeroWhatsapp(whatsapp);
   if (numero) {
     const texto = accion || "Abrir WhatsApp";
     return {
@@ -51,6 +51,6 @@ export function enlaceContacto(canales, mensaje = "", accion = "") {
       aria: accion ? `${accion} por WhatsApp` : texto,
     };
   }
-  const texto = accion || "Enviar mensaje";
+  const texto = accion || "Escribir por Messenger";
   return { tipo: "facebook", href: MESSENGER, texto, aria: `${texto} (abre Messenger para escribir al club)` };
 }

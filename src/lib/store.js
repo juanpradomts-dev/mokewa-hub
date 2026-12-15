@@ -11,7 +11,7 @@
 
 import contenidoBase from "../data/contenido.json";
 import { CATEGORIAS } from "./categorias.js";
-import { enlaceContacto, numeroWhatsapp } from "./contacto.js";
+import { enlaceContacto } from "./contacto.js";
 import { hayBaseDeDatos } from "./backend.js";
 import { esProduccion } from "./contenido.js";
 import personalDemo from "../data/personal-demo.json";
@@ -117,6 +117,16 @@ export function pintarCampos(raiz = document) {
   for (const el of raiz.querySelectorAll("[data-campo]")) {
     const campo = el.dataset.campo;
     const valor = contenido(campo);
+    const dato = el.closest("[data-dato]");
+    if (dato) {
+      dato.hidden = esProduccion && !valor;
+      el.classList.toggle("pc", !valor && !esProduccion);
+      el.classList.toggle("dato-valor", !!valor);
+      if (dato.hidden) {
+        el.textContent = "";
+        continue;
+      }
+    }
     if (valor) {
       el.textContent = valor;
       el.classList.add("confirmado");
@@ -128,7 +138,7 @@ export function pintarCampos(raiz = document) {
     }
   }
   // Listas (un elemento por línea): lo confirmado o, en la demo, la propuesta.
-  for (const ul of raiz.querySelectorAll("[data-lista]")) {
+  for (const ul of raiz.querySelectorAll("ul[data-lista]")) {
     const texto = contenido(ul.dataset.lista) ?? ul.dataset.propuesta ?? "";
     const items = texto.split(/[;\n]/).map((x) => x.trim()).filter(Boolean);
     ul.replaceChildren(...items.map((t) => Object.assign(document.createElement("li"), { textContent: t })));
@@ -143,19 +153,15 @@ export function pintarCampos(raiz = document) {
   }
   const conClase = !!contenido("clase_prueba");
   for (const a of raiz.querySelectorAll("[data-cta]")) {
-    a.dataset.accion = conClase ? "Clase de prueba" : "Pide informes";
+    a.dataset.accion = conClase ? "Clase de prueba" : "Consultar clases";
     a.dataset.mensaje = conClase
       ? "Hola, quisiera agendar una clase de prueba de ajedrez."
       : "Hola, quisiera información sobre las clases de ajedrez.";
   }
   const wa = contenido("whatsapp");
-  // Botón flotante de WhatsApp: con número, abre el chat directo.
-  const numero = numeroWhatsapp(wa);
-  for (const a of raiz.querySelectorAll("[data-wsp]")) {
-    if (numero) a.href = `https://wa.me/${numero}?text=${encodeURIComponent(a.dataset.mensaje ?? "")}`;
-  }
   for (const a of raiz.querySelectorAll("[data-contacto]")) {
-    const e = enlaceContacto({ correo: contenido("correo"), whatsapp: wa }, a.dataset.mensaje, a.dataset.accion);
+    const e = enlaceContacto({ correo: contenido("correo"), whatsapp: wa, flotante: a.classList.contains("contacto-flotante") }, a.dataset.mensaje, a.dataset.accion);
+    if (a.classList.contains("contacto-flotante")) a.title = e.aria;
     a.href = e.href;
     a.dataset.tipo = e.tipo;
     a.setAttribute("aria-label", e.aria);

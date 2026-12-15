@@ -1,4 +1,5 @@
 ---
+import Apertura from "../components/Apertura.astro";
 // Contacto: dos accesos claros. Escribir (el Gmail del club es el canal principal; mientras falte,
 // WhatsApp o Facebook) y llegar: el mapa de Google Maps incrustado, conectado a la ficha del club, y
 // «Cómo llegar» con la ruta. Lo demás va en pequeño.
@@ -7,25 +8,31 @@ import Base from "../layouts/Base.astro";
 import BotonContacto from "../components/BotonContacto.astro";
 import Redes from "../components/Redes.astro";
 import { valor, esProduccion } from "../lib/contenido.js";
-import { enlaceContacto } from "../lib/contacto.js";
+import { enlaceContacto, numeroWhatsapp } from "../lib/contacto.js";
 import { lugarDelMapa, mapaIncrustado, comoLlegar } from "../lib/mapa.js";
 
 // Los textos dicen por dónde responde el club de verdad: Gmail, WhatsApp o, mientras falten, Facebook.
 const POR = { correo: "por correo", whatsapp: "por WhatsApp", facebook: "por mensaje en Facebook" };
-const TITULO = { correo: "Correo", whatsapp: "WhatsApp", facebook: "Mensaje directo" };
+const TITULO = { correo: "Correo", whatsapp: "WhatsApp", facebook: "Messenger" };
+const numero = numeroWhatsapp(valor("whatsapp"));
 const canal = enlaceContacto({ correo: valor("correo"), whatsapp: valor("whatsapp") }).tipo;
 const lugar = lugarDelMapa(valor("mapa"), valor("sede"));
 const conSede = !!lugar || !esProduccion;
 ---
 
-<Base titulo="Contacto" seccion="contacto" descripcion="Contacto del Ajedrez Club Mokewa en Moquegua: correo, dirección de la sede y cómo llegar.">
-  <section class="seccion cabeza">
+<Base titulo="Contacto y sede en Moquegua" seccion="contacto" descripcion="Encuentra la sede del Ajedrez Club Mokewa en Moquegua y cómo llegar. Consulta los horarios de clases, los precios y las fechas de los próximos torneos.">
+  <Apertura foto="contacto">
+    <p class="antetitulo">Contacto</p>
+    <h1>Hablemos</h1>
+    <p class="bajada">Pregúntanos por horarios, precios o cómo empezar.</p>
+    <div class="grupo-botones">
+      <BotonContacto accion="Escribir al club" />
+      {lugar && <a class="boton boton-secundario" href={comoLlegar(lugar)} target="_blank" rel="noopener">Cómo llegar</a>}
+    </div>
+  </Apertura>
+  <section class="seccion">
     <div class="contenedor">
       <div class="principal">
-        <p class="antetitulo">Contacto</p>
-        <h1>Hablemos</h1>
-        <p class="bajada">Pregúntanos por horarios, precios o cómo empezar.</p>
-
         <div class:list={["accesos", { solo: !conSede }]}>
           <article class="acceso" data-aparece style="--i:0">
             <!-- Ícono según el canal: sobre si hay correo; si no, globo de chat (Facebook o WhatsApp) -->
@@ -43,6 +50,11 @@ const conSede = !!lugar || !esProduccion;
             </span>
             <h2 data-titulo-canal>{TITULO[canal]}</h2>
             <Dato como="p" clase="acceso-dato" etiqueta="Gmail del club" campo="correo" />
+            <div class="copiable" data-telefono hidden={!numero}>
+              <a href={numero ? `https://wa.me/${numero}` : undefined}>{numero && `+${numero}`}</a>
+              <button type="button">Copiar número</button>
+              <span role="status"></span>
+            </div>
             <p class="acceso-nota">Te respondemos <span data-por>{POR[canal]}</span>.</p>
             <BotonContacto variante="primario" clase="acceso-boton" mensaje="Hola, quisiera información sobre las clases de ajedrez." />
           </article>
@@ -67,6 +79,12 @@ const conSede = !!lugar || !esProduccion;
           )}
         </div>
 
+        <details class="consulta">
+          <summary>¿Qué puedo preguntar en el primer mensaje?</summary>
+          <p>Hola, quisiera empezar en la academia de ajedrez. ¿Desde qué edad se puede asistir? ¿Qué horarios y cupos hay para principiantes? ¿Cuánto cuesta el mes?</p>
+          <button type="button">Copiar consulta</button>
+          <span role="status"></span>
+        </details>
         <p class="temas">
           ¿Otra consulta?
           <BotonContacto variante="texto" accion="Torneos" mensaje="Hola, tengo una consulta sobre un torneo del club." />
@@ -85,14 +103,34 @@ const conSede = !!lugar || !esProduccion;
 
 <script>
   import { contenido, alCambiar } from "../lib/store.js";
-  import { enlaceContacto } from "../lib/contacto.js";
+  import { enlaceContacto, numeroWhatsapp } from "../lib/contacto.js";
   import { lugarDelMapa, mapaIncrustado, comoLlegar } from "../lib/mapa.js";
   const POR: Record<string, string> = { correo: "por correo", whatsapp: "por WhatsApp", facebook: "por mensaje en Facebook" };
-  const TITULO: Record<string, string> = { correo: "Correo", whatsapp: "WhatsApp", facebook: "Mensaje directo" };
+  const TITULO: Record<string, string> = { correo: "Correo", whatsapp: "WhatsApp", facebook: "Messenger" };
   const mapa = document.getElementById("mapa") as HTMLAnchorElement | null;
   const vivo = document.querySelector<HTMLElement>("[data-mapa-vivo]");
   const marco = vivo?.querySelector("iframe");
+  const telefono = document.querySelector<HTMLElement>("[data-telefono]")!;
+  for (const elemento of document.querySelectorAll<HTMLElement>(".copiable, .consulta")) {
+    elemento.querySelector("button")!.addEventListener("click", async () => {
+      const origen = elemento.querySelector("p, a")!;
+      const estado = elemento.querySelector('[role="status"]')!;
+      try {
+        await navigator.clipboard.writeText(origen.textContent!.trim());
+        estado.textContent = "Copiado";
+      } catch {
+        window.getSelection()?.selectAllChildren(origen);
+        estado.textContent = "Seleccionado. Usa la opción Copiar de tu dispositivo.";
+      }
+    });
+  }
   const pintar = () => {
+    const numero = numeroWhatsapp(contenido("whatsapp"));
+    telefono.hidden = !numero;
+    const enlace = telefono.querySelector("a")!;
+    enlace.textContent = numero ? `+${numero}` : "";
+    if (numero) enlace.href = `https://wa.me/${numero}`;
+    else enlace.removeAttribute("href");
     // El canal principal no se repite en la lista pequeña.
     const { tipo } = enlaceContacto({ correo: contenido("correo"), whatsapp: contenido("whatsapp") });
     document.querySelector("[data-por]")!.textContent = POR[tipo];
@@ -113,38 +151,16 @@ const conSede = !!lugar || !esProduccion;
 </script>
 
 <style>
-  .cabeza {
-    background: linear-gradient(180deg, #fde7d1, var(--fondo) 70%);
+  .consulta { margin-top: 1.25rem; text-align: left; }
+  .consulta summary { cursor: pointer; font-weight: 700; }
+  .copiable button, .consulta button {
+    font: inherit; font-weight: 700; cursor: pointer; color: inherit;
+    background: transparent; border: 0; text-decoration: underline; min-height: 44px;
   }
   .principal {
-    position: relative;
-    max-width: 820px;
-    margin: 8px auto 0;
-    padding: clamp(28px, 6vw, 48px) clamp(16px, 5vw, 44px);
-    background: #fbf7f1;
-    border: 2px solid #141211;
-    border-radius: 0;
-    box-shadow: 6px 6px 0 #141211;
+    max-width: 940px;
+    margin: 0 auto;
     text-align: center;
-    display: grid;
-    justify-items: center;
-    gap: 6px;
-    overflow: hidden;
-  }
-  /* Borde superior de tablero */
-  .principal::before {
-    content: none;
-  }
-  .principal :global(.antetitulo) {
-    justify-content: center;
-    margin-top: 6px;
-  }
-  .principal h1 {
-    margin: 0;
-  }
-  .principal .bajada {
-    margin: 0 auto 14px;
-    max-width: 46ch;
   }
 
   /* Los dos accesos: escribir y llegar */

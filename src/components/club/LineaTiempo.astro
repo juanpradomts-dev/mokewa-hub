@@ -8,6 +8,7 @@
 // Datos: src/data/historia.json (clasificaciones públicas de Chess-Results, con su enlace).
 // De cada campeón solo el nombre y la inicial del apellido; si una familia lo pide, va a «ocultar».
 // Sin JavaScript se ve la lista simple de abajo.
+import { slugTorneo } from "../../lib/archivo.js";
 import historia from "../../data/historia.json";
 import Caballo from "../Caballo.astro";
 import { esProduccion } from "../../lib/contenido.js";
@@ -18,7 +19,13 @@ type Evento = { fecha: string; fecha_texto: string; torneo: string; campeones: C
 
 const ocultos = new Set<string>(historia.ocultar ?? []);
 // Orden cronológico: de lo más antiguo (izquierda) a lo más reciente (derecha).
-const eventos: Evento[] = [...historia.torneos, ...historia.hitos].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.torneo.localeCompare(b.torneo));
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const festival: Evento = {
+  fecha: "2026-12", fecha_texto: "diciembre de 2026", torneo: "Festival de Ajedrez Mokewa",
+  campeones: [], fuentes: [`${base}/torneos/festival-mokewa-2026/`],
+};
+const torneos = historia.torneos.map((e) => ({ ...e, fuentes: [`${base}/torneos/${slugTorneo(e)}/`] }));
+const eventos: Evento[] = [...torneos, ...historia.hitos, festival].sort((a, b) => a.fecha.localeCompare(b.fecha) || a.torneo.localeCompare(b.torneo));
 const anios = [...new Set(eventos.map((e) => e.fecha.slice(0, 4)))].sort();
 const conRating = (e: Evento) => /\bIRT\b|FIDE/.test(e.torneo); // IRT = válido para el rating FIDE
 const datos = eventos.map((e) => ({
@@ -73,7 +80,7 @@ const json = JSON.stringify(datos).replace(/</g, "\\u003c");
       <li>
         <strong>{e.mes} de {e.anio} · {e.torneo}</strong>
         {e.campeones.length > 0 && <>: {e.campeones.map((c) => `${c.categoria ? c.categoria + " " : ""}${c.nombre ?? "Campeón"}`).join(" · ")}</>}
-        {e.fuente && <> · <a href={e.fuente} rel="noopener" target="_blank">{e.fide ? "Informe FIDE" : "Resultados"}</a></>}
+        {e.fuente && <> · <a href={e.fuente}>{e.fide ? "Informe FIDE" : "Resultados"}</a></>}
       </li>
     ))}
   </ol>
@@ -166,8 +173,6 @@ const json = JSON.stringify(datos).replace(/</g, "\\u003c");
       if (e.fuente) {
         const a = el("a", "tl-fuente", e.fide ? "Informe FIDE →" : "Ver resultados →");
         a.href = e.fuente;
-        a.target = "_blank";
-        a.rel = "noopener";
         a.setAttribute("aria-label", `${e.fide ? "Informe FIDE" : "Resultados"} de ${e.torneo}`);
         li.append(a);
       }
@@ -345,10 +350,15 @@ const json = JSON.stringify(datos).replace(/</g, "\\u003c");
       play.style.setProperty("--avance", String(n > 1 ? k / (n - 1) : 1));
     }
 
-    // Desplazamiento animado propio: también es fluido en equipos con «reducir animaciones»
+    // Respetar la preferencia de movimiento incluso al cambiar de año.
     function irA(k: number, dur?: number, fin?: () => void) {
       k = limitar(k, 0, n - 1);
       inercia = 0;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        fijar(k);
+        fin?.();
+        return;
+      }
       const desde = pista.scrollLeft;
       const hasta = limitar(xs[k] - pista.clientWidth / 2, 0, maxScroll());
       const d = Math.abs(hasta - desde);
@@ -412,7 +422,7 @@ const json = JSON.stringify(datos).replace(/</g, "\\u003c");
 
     // Recorrer la historia: de 2022 a hoy, torneo por torneo (la barra del botón muestra el avance)
     let reloj = 0;
-    let introduccion = true;
+    let introduccion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
     function detener() {
       introduccion = false;
       if (!jugando) return;
@@ -520,7 +530,7 @@ const json = JSON.stringify(datos).replace(/</g, "\\u003c");
     // ---- Arranque: la línea espera en 2022 y, al verse por primera vez, el caballo viaja hasta hoy.
     // Cualquier toque, rueda o tecla corta el viaje.
     disponer();
-    fijar(0);
+    fijar(introduccion ? 0 : n - 1);
     tarjetas.forEach((t) => aparecer.observe(t));
     const entrar = new IntersectionObserver(
       (en) => {

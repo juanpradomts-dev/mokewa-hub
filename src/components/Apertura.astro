@@ -1,0 +1,56 @@
+---
+import type { ComponentProps } from "astro/types";
+import FotoEditorial from "./FotoEditorial.astro";
+
+interface Props {
+  foto: ComponentProps<typeof FotoEditorial>["foto"];
+  lectura?: boolean;
+}
+const { foto, lectura = false } = Astro.props;
+---
+<header class:list={["apertura-pagina", { lectura }]}>
+  <div class="contenedor doble">
+    <div class="texto"><slot /></div>
+    <FotoEditorial foto={foto} />
+  </div>
+</header>
+
+<style>
+  .apertura-pagina {
+    --suave: #2a1a0e;
+    background: var(--oro);
+    border-bottom: var(--borde-cartel);
+    padding-block: clamp(40px, 4.4vw, 68px);
+  }
+  .doble {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: clamp(36px, 5.25vw, 84px);
+    align-items: center;
+  }
+  .texto { min-width: 0; }
+  .texto :global(.antetitulo) { margin: 0 0 1rem; }
+  .texto :global(.antetitulo)::before { background-color: #fbf7f1; }
+  .texto :global(h1) {
+    margin: 0;
+    font-size: clamp(3rem, 6.35vw, 5.95rem);
+    line-height: .96;
+    letter-spacing: -.027em;
+    overflow-wrap: anywhere;
+  }
+  .lectura :global(h1) { font-size: clamp(2.5rem, 4.75vw, 4.6rem); }
+  .texto :global(.bajada) { margin: 1.1rem 0 0; max-width: 46ch; font-size: clamp(1.03rem, 1.35vw, 1.225rem); line-height: 1.48; }
+  .texto :global(.grupo-botones) { margin-top: 1.5rem; gap: 14px; }
+  .texto :global(.boton) { white-space: normal; line-height: 1.23; text-align: center; padding-block: .6rem; }
+  @media (max-width: 800px) {
+    .apertura-pagina { padding: 32px 0 36px; }
+    .doble { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+    .texto :global(h1) { font-size: clamp(2.9rem, 11.4vw, 4.9rem); }
+    .lectura :global(h1) { font-size: clamp(2.25rem, 9vw, 4rem); }
+    .texto :global(.bajada) { margin-top: .85rem; }
+    .texto :global(.antetitulo) { margin-bottom: .65rem; }
+  }
+  @media (max-width: 560px) {
+    .texto :global(.grupo-botones) { align-items: stretch; flex-direction: column; }
+  }
+</style>

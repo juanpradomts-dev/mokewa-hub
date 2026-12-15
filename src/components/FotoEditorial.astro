@@ -1,0 +1,129 @@
+---
+import { Image } from "astro:assets";
+import fotos from "../data/aperturas.json";
+import ambiente from "../data/fotos-ambiente.json";
+import club from "../data/fotos-club.json";
+
+const seleccion: Record<string, string> = {
+  academia: "reloj", club: "delegacion", contacto: "aeropuerto2", guia: "aeropuerto1",
+  clases: "duelo", familias: "jedpa", torneos: "blitz", festival: "freestyle",
+};
+
+interface Props {
+  foto: keyof typeof fotos | "torneos" | "festival" | "peones";
+  formato?: "apertura" | "detalle";
+}
+const { foto, formato = "apertura" } = Astro.props;
+const b = import.meta.env.BASE_URL.replace(/\/$/, "");
+const imagenes = import.meta.glob<{ default: ImageMetadata }>("../assets/aperturas/*.jpg", { eager: true });
+const original = imagenes[`../assets/aperturas/${foto}.jpg`]?.default;
+const respaldo = foto === "torneos" ? "jugada" : foto === "festival" ? "reloj" : foto;
+const ficha = fotos[foto as keyof typeof fotos] ?? ambiente.fotos.find((f) => f.id === respaldo)!;
+const real = [...club.fotos, ...club.aperturas].find((f) => f.id === seleccion[foto] && f.autorizada);
+const posicion = real ? "50% 50%" : "posicion" in ficha ? ficha.posicion : "50% 50%";
+const principal = formato === "apertura";
+const sizes = principal ? "(max-width: 800px) 91vw, (max-width: 1440px) 43vw, 590px" : "(max-width: 800px) 90vw, 440px";
+const mayor = real && Math.max(real.ancho, real.alto);
+const ruta = real && `${b}/fotos/club-${real.id}`;
+---
+<figure class:list={["lamina", formato, real && `toma-${real.id}`]} style={`--foco:${posicion}`}>
+  <div class="ventana">
+    {real ? (
+      <img src={`${ruta}-${mayor}.webp`} srcset={`${ruta}-640.webp 640w, ${ruta}-${mayor}.webp ${real.ancho}w`}
+        alt={real.alt} width={real.ancho} height={real.alto} sizes={sizes}
+        loading={principal ? "eager" : "lazy"} fetchpriority={principal ? "high" : "auto"} decoding="async" />
+    ) : original ? (
+      <Image src={original} alt={ficha.alt} widths={[420, 680, 960, 1200].filter((w) => w < original.width).concat(Math.min(1280, original.width))}
+        sizes={sizes} format="webp" quality={84} loading={principal ? "eager" : "lazy"} fetchpriority={principal ? "high" : "auto"} decoding="async" />
+    ) : (
+      <img src={`${b}/fotos/${respaldo}-1200.webp`} srcset={`${b}/fotos/${respaldo}-640.webp 640w, ${b}/fotos/${respaldo}-1200.webp 1200w`}
+        alt={ficha.alt} width="1200" height="900" sizes={sizes} loading={principal ? "eager" : "lazy"} fetchpriority={principal ? "high" : "auto"} decoding="async" />
+    )}
+  </div>
+  <figcaption>
+    <span class="lugar">{real?.pie ?? (foto === "contacto" ? "Plaza de Armas de Moquegua" : "Foto de ambiente")}</span>
+    <span class="credito">
+      {real ? <a href={real.fuente} target="_blank" rel="noopener">Facebook del club ↗</a> :
+        <><a href={ficha.fuente}>{ficha.autor}</a> · <a href={ficha.licencia_url} rel="license">{ficha.licencia}</a></>}
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .lamina {
+    position: relative;
+    margin: 0;
+    min-width: 0;
+    color: #141211;
+    background: #fbf7f1;
+    border: 2px solid currentColor;
+    box-shadow: 6px 6px 0 currentColor;
+  }
+  .ventana {
+    overflow: hidden;
+    position: relative;
+    aspect-ratio: 1.62;
+    background: #e7dac7;
+  }
+  .ventana img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: var(--foco);
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    padding: 7px 12px;
+    font-size: .755rem;
+    line-height: 1.4;
+    font-stretch: 97%;
+    border-top: 2px solid currentColor;
+  }
+  .lugar { font-weight: 700; }
+  .credito { white-space: nowrap; }
+  .credito a { color: inherit; text-decoration-color: #9b8b7a; }
+  .credito a:is(:hover, :focus-visible) { text-decoration-color: currentColor; }
+  .apertura { transform: rotate(1.1deg); }
+  .apertura::after {
+    position: absolute;
+    content: "";
+    right: -9px;
+    top: -9px;
+    width: 60px;
+    height: 20px;
+    background: conic-gradient(#141211 25%, #fbf7f1 0 50%, #141211 0 75%, #fbf7f1 0) 0 0 / 20px 20px;
+    box-shadow: 0 0 0 2px #141211;
+  }
+  .toma-blitz::after, .toma-freestyle::after { right: calc(50% - 30px); }
+  .detalle { box-shadow: 4px 4px 0 currentColor; }
+  .detalle .ventana { aspect-ratio: 2.15; }
+  @media (max-width: 800px) {
+    .apertura { transform: rotate(.45deg); box-shadow: 4px 4px 0 currentColor; }
+    .apertura .ventana { aspect-ratio: 2; }
+    figcaption { font-size: .72rem; padding: 6px 8px; }
+  }
+  /* Mantener los rótulos y las tarjetas de los jugadores fuera del encuadre. */
+  .toma-delegacion .ventana { aspect-ratio: 1.86; --foco: 50% 69%; }
+  .toma-aeropuerto1 .ventana, .toma-aeropuerto2 .ventana { --foco: 50% 6%; }
+  .toma-jedpa .ventana { aspect-ratio: 1.86; --foco: 50% 30%; }
+  .toma-blitz .ventana, .toma-freestyle .ventana { aspect-ratio: 2.12; --foco: top; }
+  .toma-reloj .ventana, .toma-duelo .ventana { aspect-ratio: 2; }
+  @media (prefers-reduced-motion: no-preference) {
+    .apertura .ventana { animation: revelar .58s var(--curva) both; }
+    .ventana img { transition: transform .75s var(--curva); }
+    .apertura { transition: transform .4s var(--curva), box-shadow .4s var(--curva); }
+    @media (hover: hover) and (pointer: fine) {
+      .lamina:not(.toma-blitz, .toma-freestyle):hover img { transform: scale(1.035); }
+      .apertura:hover { transform: rotate(0); box-shadow: 4px 4px 0 currentColor; }
+    }
+  }
+  @keyframes revelar {
+    from { clip-path: inset(0 0 7%); opacity: .82; }
+    to { clip-path: inset(0); opacity: 1; }
+  }
+</style>

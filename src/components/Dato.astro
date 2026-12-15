@@ -2,7 +2,7 @@
 // Un dato del club que puede no estar confirmado todavía (src/data/contenido.json).
 // - Con valor: lo muestra.
 // - Sin valor, modo demo: chip discreto «por confirmar» (el panel lo completa en vivo).
-// - Sin valor, modo producción (PUBLIC_MODO=produccion): no se dibuja nada, ni la etiqueta.
+// - Sin valor, modo producción (PUBLIC_MODO=produccion): queda oculto hasta recibir el dato del club.
 import { valor, esProduccion } from "../lib/contenido.js";
 
 interface Props {
@@ -17,9 +17,7 @@ const v = valor(campo);
 const Tag = como;
 ---
 
-{(v || !esProduccion) && (
-  <Tag class={`dato ${clase}`} data-dato={campo}>
-    {etiqueta && <span class="dt">{etiqueta}</span>}
-    <span class={v ? "dato-valor confirmado" : "pc"} data-campo={campo} data-vacio={vacio}>{v ?? vacio}</span>
-  </Tag>
-)}
+<Tag hidden={esProduccion && !v} class={`dato ${clase}`} data-dato={campo}>
+  {etiqueta && <span class="dt">{etiqueta}</span>}
+  <span class={v ? "dato-valor confirmado" : esProduccion ? "" : "pc"} data-campo={campo} data-vacio={esProduccion ? undefined : vacio}>{v ?? (esProduccion ? "" : vacio)}</span>
+</Tag>
