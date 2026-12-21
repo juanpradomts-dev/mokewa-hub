@@ -100,6 +100,7 @@ const json = JSON.stringify(datos).replace(/</g, "\\u003c");
   type Ev = { anio: string; mes: string; torneo: string; rating: boolean; fuente: string | null; fide: boolean; campeones: Campeon[] };
 
   import { svgPieza } from "../../lib/piezas.js";
+  import { arrancaSolo, responde } from "../../lib/movimiento.js";
   import { pausarFueraDeVista } from "../../lib/pausar.js";
   const CORONA = svgPieza("dama", "oscuro");
   const raiz = document.querySelector<HTMLElement>("[data-historia]");
@@ -354,7 +355,7 @@ const json = JSON.stringify(datos).replace(/</g, "\\u003c");
     function irA(k: number, dur?: number, fin?: () => void) {
       k = limitar(k, 0, n - 1);
       inercia = 0;
-      if ((document.documentElement.dataset.mov === "no")) {
+      if (!responde()) {
         fijar(k);
         fin?.();
         return;
@@ -422,7 +423,7 @@ const json = JSON.stringify(datos).replace(/</g, "\\u003c");
 
     // Recorrer la historia: de 2022 a hoy, torneo por torneo (la barra del botón muestra el avance)
     let reloj = 0;
-    let introduccion = !(document.documentElement.dataset.mov === "no");
+    let introduccion = arrancaSolo();
     function detener() {
       introduccion = false;
       if (!jugando) return;

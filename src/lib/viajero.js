@@ -1,33 +1,30 @@
 // Caballo viajero (como la botella de danlac.pe, sin librerías):
 // sale del héroe y, al bajar, cruza la página girando hasta aterrizar en «Por qué Mokewa».
 //
-// Movimiento fluido: el scroll y el cursor solo fijan un OBJETIVO; un bucle con
-// requestAnimationFrame acerca el estado actual a ese objetivo un poco en cada cuadro
-// (suavizado exponencial). Así la rueda del mouse, que avanza a saltos, se ve continua.
-// Lo produce el usuario al desplazarse, por eso se aplica para todos.
+// Movimiento fluido: el scroll y el cursor solo fijan un OBJETIVO; un bucle (movimiento.js) acerca el
+// estado actual a ese objetivo según el tiempo. Así la rueda del mouse, que avanza a saltos, se ve
+// continua, y se siente igual en un equipo lento. Lo produce la persona al desplazarse: se aplica a
+// todos, también con «reducir animaciones» del sistema. Solo lo apaga el botón del pie.
 //
 // Marcado esperado:
 //   [data-viaje-desde]  caja del héroe donde nace (contiene .viajero)
 //   [data-viaje-hasta]  caja donde aterriza
-//   .heroe              recibe --mx, --my (cursor) y --sy (scroll) para las piezas del fondo
 // Sin JavaScript, el caballo simplemente se queda en el héroe.
 
+import { acercar, crearBucle, limitar as clamp } from "./movimiento.js";
 import { pausarFueraDeVista } from "./pausar.js";
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
-const SUAVE = 0.12; // fracción del camino que se recorre por cuadro (más bajo = más suave)
+const SUAVE = 130; // ms: cuanto más alto, más suave
 
 export function iniciarViaje() {
   const desde = document.querySelector("[data-viaje-desde]");
   const hasta = document.querySelector("[data-viaje-hasta]");
   const viajero = desde?.querySelector(".viajero");
   const moneda = viajero?.querySelector(".moneda");
-  const heroe = document.querySelector(".heroe");
   if (!desde || !hasta || !viajero || !moneda) return;
 
   document.body.append(viajero);
   pausarFueraDeVista(viajero);
-  pausarFueraDeVista(heroe);
   viajero.classList.add("en-viaje");
 
   // El caballo NUNCA pasa por encima de la información:
@@ -90,9 +87,9 @@ export function iniciarViaje() {
     return { x: B.x, y: B.y - 70 * (1 - t), k: lerp(kB * 0.4, kB, t), o: t };
   };
 
-  // Estado actual y objetivo (progreso del viaje, inclinación por cursor, parallax del fondo).
-  const actual = { p: 0, rx: 0, ry: 0, mx: 0, my: 0 };
-  const objetivo = { p: 0, rx: 0, ry: 0, mx: 0, my: 0 };
+  // Estado actual y objetivo (progreso del viaje, inclinación por cursor).
+  const actual = { p: 0, rx: 0, ry: 0 };
+  const objetivo = { p: 0, rx: 0, ry: 0 };
 
   const pintar = () => {
     const p = actual.p;
@@ -107,33 +104,17 @@ export function iniciarViaje() {
     moneda.style.setProperty("--ry", `${actual.ry.toFixed(2)}deg`);
     desde.style.setProperty("--salida", String(1 - clamp(p * 3, 0, 1)));
     hasta.classList.toggle("aterrizado", p > 0.985);
-    if (heroe && scrollY < innerHeight * 1.5) {
-      heroe.style.setProperty("--mx", actual.mx.toFixed(3));
-      heroe.style.setProperty("--my", actual.my.toFixed(3));
-      heroe.style.setProperty("--sy", String(Math.round(scrollY)));
-    }
   };
 
-  let enMarcha = false;
-  const cuadro = () => {
-    let quieto = true;
+  const mover = crearBucle((dt) => {
+    let sigue = false;
     for (const k of Object.keys(actual)) {
-      const d = objetivo[k] - actual[k];
-      if (Math.abs(d) > 0.0004) {
-        actual[k] += d * SUAVE;
-        quieto = false;
-      } else actual[k] = objetivo[k];
+      actual[k] = acercar(actual[k], objetivo[k], dt, SUAVE, 0.0004);
+      if (actual[k] !== objetivo[k]) sigue = true;
     }
     pintar();
-    if (quieto) enMarcha = false;
-    else requestAnimationFrame(cuadro);
-  };
-  const mover = () => {
-    if (!enMarcha) {
-      enMarcha = true;
-      requestAnimationFrame(cuadro);
-    }
-  };
+    return sigue;
+  });
   const alDesplazar = () => {
     objetivo.p = clamp(scrollY / fin, 0, 1);
     mover();
@@ -155,11 +136,10 @@ export function iniciarViaje() {
   // Cursor: inclina la moneda y mueve las piezas del fondo (solo con mouse).
   if (matchMedia("(pointer: fine)").matches) {
     addEventListener("pointermove", (ev) => {
+      if (viajero.style.visibility === "hidden") return;
       const r = viajero.getBoundingClientRect();
       objetivo.ry = clamp((ev.clientX - (r.left + r.width / 2)) / innerWidth, -0.5, 0.5) * 30;
       objetivo.rx = clamp((ev.clientY - (r.top + r.height / 2)) / innerHeight, -0.5, 0.5) * -20;
-      objetivo.mx = ev.clientX / innerWidth - 0.5;
-      objetivo.my = ev.clientY / innerHeight - 0.5;
       mover();
     });
   }

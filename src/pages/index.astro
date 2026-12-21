@@ -40,7 +40,7 @@ const fotos = fotosAmbiente.fotos.map((f, i) => ({ ...f, verbo: VERBOS[i] }));
 // Lo que preguntan las familias antes de decidir (las mismas respuestas verificadas de Academia)
 const todasFaq = gruposFaq(b).flatMap((g) => g.preguntas);
 const destacadas = DESTACADAS.map((id) => todasFaq.find((q) => q.id === id)).filter(Boolean);
-// Piezas y partida en 3D, hechas en Blender (fuente: ../propuesta-3d-fuente). Modelo «Chess Set» de Riley Queen, Poly Haven, CC0.
+// Piezas en 3D, hechas en Blender (fuente: ../propuesta-3d-fuente). Modelo «Chess Set» de Riley Queen, Poly Haven, CC0.
 const D3 = `${b}/ajedrez3d`;
 const SOBRE_LETRAS = [["pawn", 0.105], ["rook", 0.505], ["knight", 0.905], ["bishop", 1.27], ["queen", 1.73]] as const;
 const PIEZA_NIVEL_3D: Record<string, string> = { basico: "pawn-white", intermedio: "knight-white", avanzado: "queen-black" };
@@ -288,15 +288,15 @@ const PIEZA_NIVEL_3D: Record<string, string> = { basico: "pawn-white", intermedi
           <p class="bajada-seccion">En ajedrez, el peón que cruza el tablero corona. Así avanza cada alumno en el club.</p>
           <div class="pista" data-viaje-hasta aria-hidden="true"><span class="pista-aro"></span></div>
         </div>
-        <!-- Al bajar, el peón gira y se convierte en dama (src/lib/partida3d.js + pieza3d.js) -->
-        <div class="partida" data-partida={D3}>
-          <div class="partida-pegada">
+        <!-- Al bajar, el peón gira y se convierte en dama (src/lib/escenas3d.js) -->
+        <div class="recorrido" data-escena3d="peon-corona" data-recursos={D3}>
+          <div class="recorrido-fijo">
             <table class="tabla-afiche">
               <thead><tr><th scope="col">Paso</th><th scope="col" class="pz"><span class="solo-lector">Pieza</span></th><th scope="col">Qué pasa</th></tr></thead>
               <tbody>
                 <tr data-desde="0"><td class="n">1</td><td class="pz"><img src={`${D3}/pawn-black.webp`} width="147" height="322" alt="" loading="lazy" decoding="async" /></td><td class="paso">Aprende a tu ritmo<span>Desde la primera jugada, sin apuros.</span></td></tr>
-                <tr data-desde="27"><td class="n">2</td><td class="pz"><img src={`${D3}/knight-black.webp`} width="147" height="322" alt="" loading="lazy" decoding="async" /></td><td class="paso">Compite de verdad<span>Torneos presenciales todo el año, también con rating FIDE.</span></td></tr>
-                <tr class="corona" data-desde="56"><td class="n">3</td><td class="pz"><img src={`${D3}/queen-black.webp`} width="147" height="322" alt="" loading="lazy" decoding="async" /></td><td class="paso">Llega al podio<span>{campeones} campeones ya están en la historia del club.</span></td></tr>
+                <tr data-desde="0.32"><td class="n">2</td><td class="pz"><img src={`${D3}/knight-black.webp`} width="147" height="322" alt="" loading="lazy" decoding="async" /></td><td class="paso">Compite de verdad<span>Torneos presenciales todo el año, también con rating FIDE.</span></td></tr>
+                <tr class="corona" data-desde="0.665"><td class="n">3</td><td class="pz"><img src={`${D3}/queen-black.webp`} width="147" height="322" alt="" loading="lazy" decoding="async" /></td><td class="paso">Llega al podio<span>{campeones} campeones ya están en la historia del club.</span></td></tr>
               </tbody>
             </table>
             <figure class="escenario">
@@ -430,17 +430,20 @@ const PIEZA_NIVEL_3D: Record<string, string> = { basico: "pawn-white", intermedi
     }
   }
 
-  import { iniciarPartida, iniciarPiezas, iniciarVueltas } from "../lib/partida3d.js";
-  iniciarPartida();
-  iniciarVueltas();
-  if (document.documentElement.dataset.mov !== "no") iniciarPiezas();
-
+  import { responde } from "../lib/movimiento.js";
+  import { iniciarEscenas } from "../lib/escenas3d.js";
+  import { iniciarPiezas, iniciarVueltas } from "../lib/piezas3d.js";
   import { iniciarViaje } from "../lib/viajero.js";
-  if (!(document.documentElement.dataset.mov === "no")) iniciarViaje();
+  iniciarEscenas();
+  iniciarVueltas();
+  if (responde()) {
+    iniciarPiezas();
+    iniciarViaje();
+  }
 
   // Fotos de ambiente: se revelan (gris → color) al entrar en pantalla; en celular, tocar una la endereza.
   const fotosCartel = document.querySelectorAll<HTMLElement>("[data-revela]");
-  if ("IntersectionObserver" in window && (document.documentElement.dataset.mov !== "no")) {
+  if ("IntersectionObserver" in window && responde()) {
     const ojo = new IntersectionObserver(
       (entradas) => {
         for (const e of entradas) {
@@ -1216,7 +1219,14 @@ const PIEZA_NIVEL_3D: Record<string, string> = { basico: "pawn-white", intermedi
     background-position: 65.2% 0;
     background-repeat: no-repeat;
   }
-  :global(html:not([data-mov="no"])) .pieza3d-cuerpo {
+  /* Caen a su sitio al entrar; con «reducir animaciones» del sistema solo se funden */
+  :global(html[data-mov="suave"]) .pieza3d-cuerpo {
+    animation: fundir 400ms ease-out both;
+  }
+  @keyframes fundir {
+    from { opacity: 0; }
+  }
+  :global(html[data-mov="si"]) .pieza3d-cuerpo {
     animation: posar 620ms cubic-bezier(0.3, 0, 0.3, 1) calc(250ms + var(--i) * 90ms) both;
   }
   @keyframes posar {
@@ -1227,11 +1237,11 @@ const PIEZA_NIVEL_3D: Record<string, string> = { basico: "pawn-white", intermedi
     100% { transform: translateY(0); }
   }
 
-  /* ---------- La partida que se juega sola ---------- */
-  .partida {
+  /* ---------- Recorrido con escena 3D fija (src/lib/escenas3d.js) ---------- */
+  .recorrido {
     height: calc(var(--escena-alto, 600px) + 1200px);
   }
-  .partida-pegada {
+  .recorrido-fijo {
     position: sticky;
     top: calc(66px + max(16px, (100svh - 66px - var(--escena-alto, 600px)) / 2));
     display: grid;
@@ -1283,7 +1293,7 @@ const PIEZA_NIVEL_3D: Record<string, string> = { basico: "pawn-white", intermedi
   .escenario-vista:global(.sin-3d) .respaldo {
     opacity: 1;
   }
-  .partida {
+  .recorrido {
     --escena-alto: min(700px, calc(100svh - 66px - 40px));
   }
 
@@ -1344,6 +1354,15 @@ const PIEZA_NIVEL_3D: Record<string, string> = { basico: "pawn-white", intermedi
       position: absolute;
       top: 0;
       right: var(--c-margen);
+    }
+  }
+  /* Sin animaciones la moneda no viaja: se quitan su carril y su pista para no dejar huecos */
+  :global(html[data-mov="no"]) .pista {
+    display: none;
+  }
+  @media (min-width: 1100px) {
+    :global(html[data-mov="no"]) [data-carril] > .envoltura {
+      padding-right: var(--c-margen);
     }
   }
   .cabeza-seccion {
@@ -2020,16 +2039,16 @@ const PIEZA_NIVEL_3D: Record<string, string> = { basico: "pawn-white", intermedi
     .pieza3d {
       left: calc(var(--x) * 0.95 + 0.56em);
     }
-    /* La escena arriba y los pasos debajo, los dos fijos mientras se juega la partida */
-    .partida {
+    /* La escena arriba y los pasos debajo, los dos fijos durante el recorrido */
+    .recorrido {
       height: auto;
     }
-    .partida::after {
+    .recorrido::after {
       content: "";
       display: block;
       height: 1000px;
     }
-    .partida-pegada {
+    .recorrido-fijo {
       top: 74px;
       height: auto;
       grid-template-columns: minmax(0, 1fr);
@@ -2135,7 +2154,7 @@ const PIEZA_NIVEL_3D: Record<string, string> = { basico: "pawn-white", intermedi
   /* ---------- Ritmo entre secciones (pasada de distribución) ----------
      Antes todas medían 101 px arriba y abajo. Ahora el espacio sigue al contenido:
      la frase del club respira más; las fotos y las preguntas, que son de consulta, menos;
-     la partida ya tiene su propio aire alrededor del tablero. */
+     el recorrido 3D ya tiene su propio aire. */
   #quienes-somos {
     padding-block: clamp(80px, 9vw, 140px);
   }
