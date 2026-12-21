@@ -77,8 +77,18 @@ export function contar(evento, pagina) {
   } catch {}
 }
 
+// Las Speculation Rules (Base.astro) preparan páginas antes del clic. Una página preparada que nadie
+// abre no es una visita: se espera a que la persona la vea de verdad.
+export function alVerse(doc, hacer) {
+  if (doc?.prerendering) doc.addEventListener("prerenderingchange", hacer, { once: true });
+  else hacer();
+}
+
 // Una vista por página y una «visita» por pestaña (sessionStorage: no sale del navegador).
 export function contarVista() {
+  alVerse(document, contarVistaAhora);
+}
+function contarVistaAhora() {
   contar("vista");
   try {
     if (sessionStorage.getItem("mokewa-visita")) return;

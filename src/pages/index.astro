@@ -40,7 +40,10 @@ const fotos = fotosAmbiente.fotos.map((f, i) => ({ ...f, verbo: VERBOS[i] }));
 // Lo que preguntan las familias antes de decidir (las mismas respuestas verificadas de Academia)
 const todasFaq = gruposFaq(b).flatMap((g) => g.preguntas);
 const destacadas = DESTACADAS.map((id) => todasFaq.find((q) => q.id === id)).filter(Boolean);
-const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"), intermedio: svgPieza("caballo", "claro"), avanzado: svgPieza("dama", "oscuro") };
+// Piezas y partida en 3D, hechas en Blender (fuente: ../propuesta-3d-fuente). Modelo «Chess Set» de Riley Queen, Poly Haven, CC0.
+const D3 = `${b}/ajedrez3d`;
+const SOBRE_LETRAS = [["pawn", 0.105], ["rook", 0.505], ["knight", 0.905], ["bishop", 1.27], ["queen", 1.73]] as const;
+const PIEZA_NIVEL_3D: Record<string, string> = { basico: "pawn-white", intermedio: "knight-white", avanzado: "queen-black" };
 ---
 
 <Base titulo="Inicio" seccion="inicio" descripcion="Ajedrez Club Mokewa, donde el ajedrez nunca descansa: academia en Moquegua con clases y torneos presenciales para niños, jóvenes y adultos.">
@@ -121,7 +124,15 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
           </figure>
         </div>
         <div class="afiche-medio" aria-hidden="true"></div>
-        <p class="mokewa" aria-hidden="true">MOKEWA</p>
+        <p class="mokewa" aria-hidden="true">MOKEWA<span class="piezas3d" data-piezas>
+          {SOBRE_LETRAS.map(([p, x], i) => (
+            <span class="pieza3d" style={`--x:${x}em;--i:${i}`}>
+              {p === "knight"
+                ? <span class="pieza3d-cuerpo vuelta" data-vuelta data-izq="6" data-der="18" style={`background-image:url(${D3}/caballo-vuelta.webp)`}></span>
+                : <img class="pieza3d-cuerpo" src={`${D3}/${p}-white.webp`} width="147" height="322" alt="" decoding="async" />}
+            </span>
+          ))}
+        </span></p>
       </div>
     </section>
 
@@ -166,7 +177,11 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
             <li class="entrada" id={n.id} data-nivel={n.id} data-nombre={n.nombre} data-para={n.para}>
               <div class="talon">
                 <span class="numero">{String(i + 1).padStart(2, "0")}</span>
-                <span class="talon-pieza" aria-hidden="true" set:html={PIEZA_NIVEL[n.id]} />
+                <span class="talon-pieza" aria-hidden="true">
+                  {n.id === "intermedio"
+                    ? <span class="vuelta" data-vuelta data-vuelta-scroll data-izq="6" data-der="18" style={`background-image:url(${D3}/caballo-vuelta.webp)`}></span>
+                    : <img src={`${D3}/${PIEZA_NIVEL_3D[n.id]}.webp`} width="147" height="322" alt="" loading="lazy" decoding="async" />}
+                </span>
               </div>
               <div class="troquel" aria-hidden="true"></div>
               <div class="entrada-cuerpo">
@@ -273,14 +288,25 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
           <p class="bajada-seccion">En ajedrez, el peón que cruza el tablero corona. Así avanza cada alumno en el club.</p>
           <div class="pista" data-viaje-hasta aria-hidden="true"><span class="pista-aro"></span></div>
         </div>
-        <table class="tabla-afiche">
-          <thead><tr><th scope="col">Paso</th><th scope="col" class="pz"><span class="solo-lector">Pieza</span></th><th scope="col">Qué pasa</th></tr></thead>
-          <tbody>
-            <tr><td class="n">1</td><td class="pz" set:html={svgPieza("peon", "claro")} /><td class="paso">Aprende a tu ritmo<span>Desde la primera jugada, sin apuros.</span></td></tr>
-            <tr><td class="n">2</td><td class="pz" set:html={svgPieza("caballo", "claro")} /><td class="paso">Compite de verdad<span>Torneos presenciales todo el año, también con rating FIDE.</span></td></tr>
-            <tr class="corona"><td class="n">3</td><td class="pz" set:html={svgPieza("dama", "oscuro")} /><td class="paso">Llega al podio<span>{campeones} campeones ya están en la historia del club.</span></td></tr>
-          </tbody>
-        </table>
+        <!-- Al bajar, el peón gira y se convierte en dama (src/lib/partida3d.js + pieza3d.js) -->
+        <div class="partida" data-partida={D3}>
+          <div class="partida-pegada">
+            <table class="tabla-afiche">
+              <thead><tr><th scope="col">Paso</th><th scope="col" class="pz"><span class="solo-lector">Pieza</span></th><th scope="col">Qué pasa</th></tr></thead>
+              <tbody>
+                <tr data-desde="0"><td class="n">1</td><td class="pz"><img src={`${D3}/pawn-black.webp`} width="147" height="322" alt="" loading="lazy" decoding="async" /></td><td class="paso">Aprende a tu ritmo<span>Desde la primera jugada, sin apuros.</span></td></tr>
+                <tr data-desde="27"><td class="n">2</td><td class="pz"><img src={`${D3}/knight-black.webp`} width="147" height="322" alt="" loading="lazy" decoding="async" /></td><td class="paso">Compite de verdad<span>Torneos presenciales todo el año, también con rating FIDE.</span></td></tr>
+                <tr class="corona" data-desde="56"><td class="n">3</td><td class="pz"><img src={`${D3}/queen-black.webp`} width="147" height="322" alt="" loading="lazy" decoding="async" /></td><td class="paso">Llega al podio<span>{campeones} campeones ya están en la historia del club.</span></td></tr>
+              </tbody>
+            </table>
+            <figure class="escenario">
+              <div class="escenario-vista">
+                <img class="respaldo" src={`${D3}/queen-white.webp`} width="147" height="322" alt="" loading="lazy" decoding="async" />
+                <canvas role="img" aria-label="Un peón blanco sobre una casilla naranja gira y se convierte en dama"></canvas>
+              </div>
+            </figure>
+          </div>
+        </div>
         <div class="ganadores">
           <div>
             <h3>Ellos ya coronaron</h3>
@@ -290,7 +316,7 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
             <ol class="lista-ganadores">
               {ultimos.map((c) => (
                 <li>
-                  <span class="lg-pieza" aria-hidden="true" set:html={svgPieza("dama", "oscuro")} />
+                  <span class="lg-pieza" aria-hidden="true"><img src={`${D3}/queen-black.webp`} width="147" height="322" alt="" loading="lazy" decoding="async" /></span>
                   <span><strong>{c.nombre}</strong><span class="torneo">{c.torneo}</span></span>
                   <time datetime={c.fecha}>{c.fechaTexto}</time>
                 </li>
@@ -305,7 +331,7 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     </section>
 
     <!-- 5. LO QUE PREGUNTAN LAS FAMILIAS -->
-    <section class="c-seccion" data-carril aria-labelledby="h-preguntas">
+    <section class="c-seccion preguntas-seccion" data-carril aria-labelledby="h-preguntas">
       <div class="envoltura">
         <div class="cabeza-seccion con-foto">
           <div>
@@ -404,12 +430,17 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     }
   }
 
+  import { iniciarPartida, iniciarPiezas, iniciarVueltas } from "../lib/partida3d.js";
+  iniciarPartida();
+  iniciarVueltas();
+  if (document.documentElement.dataset.mov !== "no") iniciarPiezas();
+
   import { iniciarViaje } from "../lib/viajero.js";
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) iniciarViaje();
+  if (!(document.documentElement.dataset.mov === "no")) iniciarViaje();
 
   // Fotos de ambiente: se revelan (gris → color) al entrar en pantalla; en celular, tocar una la endereza.
   const fotosCartel = document.querySelectorAll<HTMLElement>("[data-revela]");
-  if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+  if ("IntersectionObserver" in window && (document.documentElement.dataset.mov !== "no")) {
     const ojo = new IntersectionObserver(
       (entradas) => {
         for (const e of entradas) {
@@ -1140,13 +1171,6 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
       transform: rotate(-8deg) scale(1);
     }
   }
-  /* Con «reducir animaciones» el sello también cae (regla de JP), solo más corto */
-  @media (prefers-reduced-motion: reduce) {
-    .sello {
-      animation-duration: 160ms;
-      animation-delay: 150ms;
-    }
-  }
   .mokewa {
     position: relative;
     z-index: 1;
@@ -1159,6 +1183,108 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     white-space: nowrap;
     color: var(--c-tinta);
     transform: translateY(14%);
+  }
+
+  /* ---------- Piezas 3D de pie sobre «MOKEWA» (medidas en em: crecen con el título) ---------- */
+  .piezas3d {
+    position: absolute;
+    left: 0;
+    bottom: 0.728em;
+    letter-spacing: 0;
+    line-height: 0;
+  }
+  .pieza3d {
+    --alto: 0.5em;
+    position: absolute;
+    left: var(--x);
+    bottom: 0;
+    height: var(--alto);
+    aspect-ratio: 147 / 322;
+    translate: -50% 0;
+    transform: translateY(var(--h, 0)) rotate(var(--a, 0deg));
+    transform-origin: 50% 98%;
+  }
+  .pieza3d-cuerpo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0.012em 0.004em 0 rgb(20 18 17 / 0.16));
+  }
+  .vuelta {
+    display: block;
+    background-size: 2400% 100%;
+    background-position: 65.2% 0;
+    background-repeat: no-repeat;
+  }
+  :global(html:not([data-mov="no"])) .pieza3d-cuerpo {
+    animation: posar 620ms cubic-bezier(0.3, 0, 0.3, 1) calc(250ms + var(--i) * 90ms) both;
+  }
+  @keyframes posar {
+    0% { opacity: 0; transform: translateY(-45%); }
+    40% { opacity: 1; }
+    66% { transform: translateY(0); }
+    82% { transform: translateY(-3.5%); }
+    100% { transform: translateY(0); }
+  }
+
+  /* ---------- La partida que se juega sola ---------- */
+  .partida {
+    height: calc(var(--escena-alto, 600px) + 1200px);
+  }
+  .partida-pegada {
+    position: sticky;
+    top: calc(66px + max(16px, (100svh - 66px - var(--escena-alto, 600px)) / 2));
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(20px, 2.4vw, 36px);
+    align-items: stretch;
+    height: var(--escena-alto, 600px);
+  }
+  /* La pieza en vivo: un estudio oscuro con el borde del cartel */
+  .escenario {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    margin: 0;
+    border: var(--c-borde);
+    box-shadow: 6px 6px 0 var(--c-tinta);
+    background: radial-gradient(ellipse 70% 60% at 50% 42%, #3a2a1c 0%, #1c1612 55%, #141211 100%);
+  }
+  .escenario-vista {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  .escenario-vista:global(.arrastrando) {
+    cursor: grabbing;
+  }
+  .escenario canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 500ms var(--curva);
+  }
+  .escenario-vista:global(.vivo) canvas {
+    opacity: 1;
+  }
+  .escenario .respaldo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    height: 70%;
+    width: auto;
+    translate: -50% -50%;
+    opacity: 0;
+  }
+  .escenario-vista:global(.sin-3d) .respaldo {
+    opacity: 1;
+  }
+  .partida {
+    --escena-alto: min(700px, calc(100svh - 66px - 40px));
   }
 
   /* Próximo torneo */
@@ -1391,10 +1517,24 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     font-stretch: 62%;
     line-height: 1;
   }
-  .talon-pieza :global(.pieza) {
-    width: 52px;
-    height: 52px;
-    color: var(--c-tinta);
+  /* La pieza 3D está de pie sobre el troquel y asoma por arriba de la entrada */
+  .talon {
+    position: relative;
+    height: 80px;
+    background: var(--c-naranja);
+  }
+  .talon-pieza {
+    position: absolute;
+    right: 24px;
+    bottom: -3px;
+    height: 120px;
+    aspect-ratio: 147 / 322;
+    pointer-events: none;
+  }
+  .talon-pieza :is(img, .vuelta) {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
   .troquel {
     position: relative;
@@ -1597,11 +1737,10 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
   .tabla-afiche .pz {
     width: 92px;
   }
-  .tabla-afiche .pz :global(.pieza) {
+  .tabla-afiche .pz img {
     display: block;
-    width: 48px;
-    height: 48px;
-    color: var(--c-tinta);
+    width: auto;
+    height: clamp(84px, 13vh, 118px);
   }
   .paso {
     font-size: 1.5rem;
@@ -1616,10 +1755,15 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     font-stretch: 100%;
     color: var(--c-tinta-suave);
   }
-  .tabla-afiche tr.corona td {
+  .tabla-afiche tbody td {
+    transition: background-color 260ms var(--curva);
+  }
+  .tabla-afiche tr.corona:not(:global(.espera)) td,
+  .tabla-afiche tr:global(.activa) td {
     background: var(--c-naranja);
   }
-  .tabla-afiche tr.corona .paso span {
+  .tabla-afiche tr.corona .paso span,
+  .tabla-afiche tr:global(.activa) .paso span {
     color: var(--c-cafe);
   }
   .ganadores {
@@ -1654,11 +1798,10 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     padding: 16px 0;
     border-bottom: 1px solid var(--c-tinta);
   }
-  .lg-pieza :global(.pieza) {
-    --pd: var(--c-naranja);
-    width: 34px;
-    height: 34px;
-    color: var(--c-tinta);
+  .lg-pieza img {
+    display: block;
+    width: auto;
+    height: 60px;
   }
   .lista-ganadores strong {
     font-size: 1.35rem;
@@ -1830,7 +1973,7 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
       transform: rotate(0.8deg);
     }
     .afiche-medio {
-      min-height: 70px;
+      min-height: max(70px, 17vw);
     }
     .escena {
       left: -10px;
@@ -1868,10 +2011,49 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     }
     .tabla-afiche th,
     .tabla-afiche td {
-      padding: 14px 12px;
+      padding: 7px 12px;
+    }
+    /* La moneda ocupa la M y la O: en celular las piezas se paran sobre K, E y W */
+    .pieza3d:nth-child(-n + 2) {
+      display: none;
+    }
+    .pieza3d {
+      left: calc(var(--x) * 0.95 + 0.56em);
+    }
+    /* La escena arriba y los pasos debajo, los dos fijos mientras se juega la partida */
+    .partida {
+      height: auto;
+    }
+    .partida::after {
+      content: "";
+      display: block;
+      height: 1000px;
+    }
+    .partida-pegada {
+      top: 74px;
+      height: auto;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+    .escenario {
+      order: -1;
+    }
+
+    .escenario-vista {
+      flex: none;
+      height: min(78vw, 44svh);
+    }
+    .tabla-afiche thead {
+      display: none;
     }
     .tabla-afiche .pz {
-      display: none;
+      width: 48px;
+    }
+    .tabla-afiche .pz img {
+      height: 56px;
+    }
+    .tabla-afiche .n {
+      font-size: 2rem;
     }
     .paso {
       font-size: 1.2rem;
@@ -1886,6 +2068,111 @@ const PIEZA_NIVEL: Record<string, string> = { basico: svgPieza("peon", "claro"),
     }
     .proximo {
       grid-template-columns: 1fr;
+    }
+  }
+
+  /* Teléfonos bajos: la escena y los tres pasos siempre caben juntos en la pantalla */
+  @media (max-width: 900px) and (max-height: 780px) {
+    .escenario-vista {
+      height: min(78vw, 40svh);
+    }
+    .tabla-afiche .paso span {
+      display: none;
+    }
+  }
+
+  /* Carrusel de fotos en celular: flechas y puntos nativos de CSS (::scroll-button y ::scroll-marker).
+     Donde no hay soporte, se sigue deslizando con el dedo como antes. */
+  @supports (scroll-marker-group: after) {
+    @media (max-width: 900px) {
+      .tira-fotos {
+        scroll-marker-group: after;
+        anchor-name: --tira;
+      }
+      .tira-fotos::scroll-marker-group {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        padding-block: 6px 2px;
+      }
+      .foto-cartel::scroll-marker {
+        content: "";
+        width: 12px;
+        height: 12px;
+        border: 2px solid var(--c-tinta);
+        background: transparent;
+      }
+      .foto-cartel::scroll-marker:target-current {
+        background: var(--c-naranja);
+      }
+      .tira-fotos::scroll-button(*) {
+        position: fixed;
+        position-anchor: --tira;
+        top: anchor(50%);
+        translate: 0 -50%;
+        width: 44px;
+        height: 44px;
+        border: 2px solid var(--c-tinta);
+        background: var(--c-papel);
+        color: var(--c-tinta);
+        font: 900 1.2rem/1 var(--sans);
+        cursor: pointer;
+      }
+      .tira-fotos::scroll-button(*):disabled {
+        opacity: 0.3;
+      }
+      .tira-fotos::scroll-button(left) {
+        content: "‹" / "Foto anterior";
+        left: calc(anchor(left) + 6px);
+      }
+      .tira-fotos::scroll-button(right) {
+        content: "›" / "Foto siguiente";
+        right: calc(anchor(right) + 6px);
+      }
+    }
+  }
+
+  /* ---------- Ritmo entre secciones (pasada de distribución) ----------
+     Antes todas medían 101 px arriba y abajo. Ahora el espacio sigue al contenido:
+     la frase del club respira más; las fotos y las preguntas, que son de consulta, menos;
+     la partida ya tiene su propio aire alrededor del tablero. */
+  #quienes-somos {
+    padding-block: clamp(80px, 9vw, 140px);
+  }
+  #fotos,
+  .preguntas-seccion {
+    padding-block: clamp(56px, 6vw, 88px);
+  }
+  .peon {
+    padding-bottom: clamp(48px, 5vw, 72px);
+  }
+
+  /* «¿Por dónde empezar?» en una sola franja: pregunta a la izquierda, respuestas a la derecha */
+  @media (min-width: 901px) {
+    .elegir {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      column-gap: 32px;
+      row-gap: 6px;
+      padding: 18px 24px;
+      margin-bottom: 56px;
+    }
+    .elegir .etiqueta {
+      grid-column: 1 / -1;
+    }
+    .elegir-pregunta,
+    .elegir-resultado {
+      grid-column: 1;
+    }
+    .elegir-opciones {
+      grid-column: 2;
+      grid-row: 2;
+      justify-self: end;
+    }
+    .elegir-otra {
+      grid-column: 2;
+      grid-row: 2 / span 2;
+      justify-self: end;
     }
   }
 </style>

@@ -354,7 +354,7 @@ const json = JSON.stringify(datos).replace(/</g, "\\u003c");
     function irA(k: number, dur?: number, fin?: () => void) {
       k = limitar(k, 0, n - 1);
       inercia = 0;
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if ((document.documentElement.dataset.mov === "no")) {
         fijar(k);
         fin?.();
         return;
@@ -422,7 +422,7 @@ const json = JSON.stringify(datos).replace(/</g, "\\u003c");
 
     // Recorrer la historia: de 2022 a hoy, torneo por torneo (la barra del botón muestra el avance)
     let reloj = 0;
-    let introduccion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let introduccion = !(document.documentElement.dataset.mov === "no");
     function detener() {
       introduccion = false;
       if (!jugando) return;

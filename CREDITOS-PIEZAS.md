@@ -28,3 +28,11 @@ DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVI
 DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER
 IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
 OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+---
+
+## Piezas y escena 3D (diciembre de 2026)
+
+- **Modelo de las piezas:** «Chess Set», de Riley Queen, publicado en Poly Haven (https://polyhaven.com/a/chess_set) con licencia **CC0** (dominio público). Se usan la geometría y el relieve; materiales, luz, cámara y animación son propios. Renders e imágenes de `public/ajedrez3d/` hechos en Blender 4.5; `piezas.glb` exportado con compresión Draco.
+- **three.js** (MIT) dibuja la pieza en vivo en «Del peón a la corona».
+- **Decodificador Draco** (`public/ajedrez3d/draco/`, de Google, licencia Apache-2.0), copiado tal cual del paquete three.js.

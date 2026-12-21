@@ -1,7 +1,7 @@
 // Conteo anónimo de visitas (src/lib/conteo.js): qué se cuenta y con qué nombre de página.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { paginaDe, eventoDeEnlace } from "../src/lib/conteo.js";
+import { paginaDe, eventoDeEnlace, alVerse } from "../src/lib/conteo.js";
 
 test("paginaDe: misma página en la demo y en la oficial, sin datos de la dirección", () => {
   assert.equal(paginaDe("/mokewa-hub/academia/", "/mokewa-hub"), "/academia/");
@@ -30,4 +30,16 @@ test("csv: lo que escribe un visitante no se ejecuta como fórmula al abrirlo en
   assert.equal(celda("-12.5"), `"-12.5"`, "un número negativo queda igual");
   assert.equal(celda("Quispe Mamani"), `"Quispe Mamani"`);
   assert.ok(csv([["a", "b"]]).startsWith("﻿"), "BOM para las tildes");
+});
+
+test("una página preparada por adelantado solo cuenta cuando la persona la ve", () => {
+  let veces = 0;
+  const doc = Object.assign(new EventTarget(), { prerendering: true });
+  alVerse(doc, () => veces++);
+  assert.equal(veces, 0);
+  doc.dispatchEvent(new Event("prerenderingchange"));
+  doc.dispatchEvent(new Event("prerenderingchange"));
+  assert.equal(veces, 1);
+  alVerse({ prerendering: false }, () => veces++);
+  assert.equal(veces, 2);
 });

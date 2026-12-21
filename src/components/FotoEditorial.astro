@@ -113,14 +113,12 @@ const ruta = real && `${b}/fotos/club-${real.id}`;
   .toma-jedpa .ventana { aspect-ratio: 1.86; --foco: 50% 30%; }
   .toma-blitz .ventana, .toma-freestyle .ventana { aspect-ratio: 2.12; --foco: top; }
   .toma-reloj .ventana, .toma-duelo .ventana { aspect-ratio: 2; }
-  @media (prefers-reduced-motion: no-preference) {
-    .apertura .ventana { animation: revelar .58s var(--curva) both; }
-    .ventana img { transition: transform .75s var(--curva); }
-    .apertura { transition: transform .4s var(--curva), box-shadow .4s var(--curva); }
-    @media (hover: hover) and (pointer: fine) {
-      .lamina:not(.toma-blitz, .toma-freestyle):hover img { transform: scale(1.035); }
-      .apertura:hover { transform: rotate(0); box-shadow: 4px 4px 0 currentColor; }
-    }
+  :global(html:not([data-mov="no"])) .apertura .ventana { animation: revelar .58s var(--curva) both; }
+  :global(html:not([data-mov="no"])) .ventana img { transition: transform .75s var(--curva); }
+  :global(html:not([data-mov="no"])) .apertura { transition: transform .4s var(--curva), box-shadow .4s var(--curva); }
+  @media (hover: hover) and (pointer: fine) {
+    :global(html:not([data-mov="no"])) .lamina:not(.toma-blitz, .toma-freestyle):hover img { transform: scale(1.035); }
+    :global(html:not([data-mov="no"])) .apertura:hover { transform: rotate(0); box-shadow: 4px 4px 0 currentColor; }
   }
   @keyframes revelar {
     from { clip-path: inset(0 0 7%); opacity: .82; }

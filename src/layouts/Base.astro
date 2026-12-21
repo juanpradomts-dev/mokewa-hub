@@ -88,9 +88,23 @@ const tituloCompleto = seccion === "inicio"
     <link rel="apple-touch-icon" href={url("/apple-touch-icon.png")} />
     <meta name="color-scheme" content="light" />
     <slot name="head" />
+    <!-- Speculation Rules: al apuntar a un enlace interno, la página se prepara antes del clic (navegación instantánea).
+         El panel queda fuera: no se precarga nada con sesión. Navegadores sin soporte lo ignoran. -->
+    <script type="speculationrules" is:inline>
+      {"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/panel*"}}, {"not": {"href_matches": "*/panel/*"}}]}, "eagerness": "moderate"}]}
+    </script>
+    <script is:inline>
+      // Animaciones: ?animaciones=si|no manda; luego lo que eligió la persona; luego el ajuste del sistema
+      (() => {
+        const q = new URLSearchParams(location.search).get("animaciones");
+        let g = null;
+        try { if (q) localStorage.setItem("mokewa-animaciones", q); g = localStorage.getItem("mokewa-animaciones"); } catch {}
+        document.documentElement.dataset.mov = g ?? (matchMedia("(prefers-reduced-motion: reduce)").matches ? "no" : "si");
+      })();
+    </script>
     <script is:inline>
       // Aparición escalonada de tarjetas: solo si el navegador sabe observarlas (si no, todo visible)
-      if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) document.documentElement.classList.add("con-aparicion");
+      if ("IntersectionObserver" in window && (document.documentElement.dataset.mov !== "no")) document.documentElement.classList.add("con-aparicion");
     </script>
   </head>
   <body data-base={b} data-modo={MODO} data-contar={seccion === "panel" ? undefined : ""}>
@@ -101,6 +115,7 @@ const tituloCompleto = seccion === "inicio"
         <a href={url("/acerca-de-la-demo/")}>qué es esto</a>
       </aside>
     )}
+    <div class="avance-lectura" aria-hidden="true"></div>
     <header class="cabecera">
       <div class="contenedor">
         <a class="marca" href={url("/")}>
@@ -165,6 +180,7 @@ const tituloCompleto = seccion === "inicio"
           </div>
         </div>
         <div class="pie-base">
+          <button type="button" class="pie-mov" data-mov-boton>Animaciones</button>
           <p>© {new Date().getFullYear()} Ajedrez Club Mokewa</p>
           <a href={url("/privacidad/")}>Privacidad y fotos de menores</a>
         </div>
@@ -191,7 +207,7 @@ const tituloCompleto = seccion === "inicio"
 
       // Las tarjetas marcadas con data-aparece se funden al entrar en pantalla, una sola vez
       const aparecer = document.querySelectorAll<HTMLElement>("[data-aparece]");
-      if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      if ("IntersectionObserver" in window && (document.documentElement.dataset.mov !== "no")) {
         const vista = new IntersectionObserver(
           (entradas) => {
             for (const e of entradas) {
@@ -204,6 +220,16 @@ const tituloCompleto = seccion === "inicio"
         );
         aparecer.forEach((el) => vista.observe(el));
       }
+
+      const mov = document.querySelector<HTMLButtonElement>("[data-mov-boton]");
+      const pintarMov = () => { if (mov) mov.textContent = document.documentElement.dataset.mov === "no" ? "Activar animaciones" : "Quitar animaciones"; };
+      pintarMov();
+      mov?.addEventListener("click", () => {
+        const url = new URL(location.href);
+        url.searchParams.delete("animaciones");
+        try { localStorage.setItem("mokewa-animaciones", document.documentElement.dataset.mov === "no" ? "si" : "no"); } catch {}
+        location.replace(url);
+      });
 
       const boton = document.querySelector(".boton-menu");
       const menu = document.getElementById("menu-movil");

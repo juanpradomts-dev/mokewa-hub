@@ -1039,7 +1039,7 @@ textarea[aria-invalid="true"] {
 }
 
 /* La animación es local. Una navegación rápida no depende de capturar la página anterior. */
-@media (prefers-reduced-motion: no-preference) {
+html:not([data-mov="no"]) {
   main { animation: 0.2s var(--curva) entrar-pagina; }
 }
 @keyframes entrar-pagina {
@@ -1257,7 +1257,7 @@ main > .apertura-pagina + .seccion {
 .boton-menu[aria-expanded="true"] path:nth-child(2) { opacity: 0; }
 .boton-menu[aria-expanded="true"] path:last-child { transform: rotate(-45deg) translateY(-5px); }
 
-@media (prefers-reduced-motion: no-preference) {
+html:not([data-mov="no"]) {
   .nav a:not([aria-current])::after {
     content: "";
     position: absolute;
@@ -1277,8 +1277,8 @@ main > .apertura-pagina + .seccion {
 @keyframes desplegar {
   from { transform: translateY(-6px); opacity: .4; }
 }
-@media (prefers-reduced-motion: reduce) {
-  html, html * { scroll-behavior: auto !important; }
+html[data-mov="no"] {
+  &, & * { scroll-behavior: auto !important; }
   *, *::before, *::after {
     animation-duration: .01ms !important;
     animation-delay: 0s !important;
@@ -1286,5 +1286,53 @@ main > .apertura-pagina + .seccion {
     transition-duration: 0s !important;
     transition-delay: 0s !important;
   }
-  .con-aparicion [data-aparece] { opacity: 1; transform: none; }
+  [data-aparece] { opacity: 1; transform: none; }
 }
+
+/* Interruptor de animaciones, en el pie */
+.pie-mov { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+/* ---------- Tecnologías nuevas del navegador (todas con alternativa: sin soporte, la página queda igual) ---------- */
+
+/* View Transitions entre páginas: la cabecera se queda quieta y el contenido cambia con un fundido corto */
+@view-transition { navigation: auto; }
+.cabecera { view-transition-name: cabecera; }
+.pie { view-transition-name: pie; }
+::view-transition-old(root) { animation: 160ms ease-out both salir-vista; }
+::view-transition-new(root) { animation: 240ms cubic-bezier(0.23, 1, 0.32, 1) both entrar-vista; }
+@keyframes salir-vista { to { opacity: 0; } }
+@keyframes entrar-vista { from { opacity: 0; translate: 0 8px; } }
+html[data-mov="no"]::view-transition-group(*),
+html[data-mov="no"]::view-transition-old(*),
+html[data-mov="no"]::view-transition-new(*) { animation: none; }
+
+/* Avance de lectura: una línea naranja bajo la cabecera, movida por el scroll en CSS (sin JavaScript) */
+.avance-lectura { display: none; }
+@supports (animation-timeline: scroll()) {
+  .avance-lectura {
+    display: block;
+    position: fixed;
+    z-index: 30;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: #f28a1e;
+    transform-origin: 0 50%;
+    animation: avance-lectura linear both;
+    animation-timeline: scroll(root block);
+    pointer-events: none;
+  }
+}
+@keyframes avance-lectura { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Consultas de estado de scroll: la cabecera se compacta en cuanto queda pegada arriba */
+@supports (container-type: scroll-state) {
+  .cabecera { container-type: scroll-state; container-name: cabecera; }
+  .cabecera .contenedor { transition: min-height 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+  @container cabecera scroll-state(stuck: top) {
+    .contenedor { min-height: 54px; }
+    .marca svg { scale: 0.86; }
+  }
+}
+html[data-mov="no"] .cabecera .contenedor { transition: none; }

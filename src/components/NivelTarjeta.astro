@@ -3,7 +3,6 @@
 // Si el horario o el precio no están confirmados, en vez de repetir «por confirmar» muestra
 // UN solo botón, con texto propio en cada nivel («Quiero empezar»…). Cuando el club los carga (panel o contenido.json), aparecen.
 import Dato from "./Dato.astro";
-import { svgPieza } from "../lib/piezas.js";
 import BotonContacto from "./BotonContacto.astro";
 import contenido from "../data/contenido.json";
 import { valor, lista, esProduccion } from "../lib/contenido.js";
@@ -15,6 +14,9 @@ interface Props {
 }
 const { nivel: n, titulo = "h3", orden = 0 } = Astro.props;
 const Titulo = titulo;
+// Pieza 3D (Blender) de pie sobre el troquel, igual que en la portada
+const PIEZA_3D: Record<string, string> = { peon: "pawn-white", caballo: "knight-white", dama: "queen-black" };
+const b = import.meta.env.BASE_URL.replace(/\/$/, "");
 const hayHorario = !!(valor(n.horario) && valor("precio_mensual"));
 // Qué aprende: lo confirmado por el club; si no, en la demo la propuesta (marcada) y en producción nada.
 const campoAprende = `aprende_${n.id}`;
@@ -28,7 +30,7 @@ const mensaje = `Hola, quisiera saber el horario y el precio del nivel ${n.nombr
   <!-- Talón de entrada de torneo (estilo «Cartel de torneo»): número del nivel y su pieza -->
   <div class="nivel-casilla" aria-hidden="true">
     <span class="nivel-numero">{String(orden + 1).padStart(2, "0")}</span>
-    <span class="nivel-pieza" set:html={svgPieza(n.pieza, "claro")} />
+    <span class="nivel-pieza"><img src={`${b}/ajedrez3d/${PIEZA_3D[n.pieza]}.webp`} width="147" height="322" alt="" decoding="async" /></span>
   </div>
   <div class="nivel-troquel" aria-hidden="true"></div>
   <div class="nivel-cabeza">
@@ -204,7 +206,19 @@ const mensaje = `Hola, quisiera saber el horario y el precio del nivel ${n.nombr
     --casilla-a: #5a2a06;
     --casilla-b: #6e3510;
   }
-  .nivel-avanzado .nivel-pieza {
-    --pr: #f28a1e;
+  .nivel-casilla {
+    position: relative;
+    background: #f28a1e;
+    margin-bottom: -12px;
+  }
+  .nivel-pieza {
+    position: absolute;
+    right: 24px;
+    bottom: -3px;
+  }
+  .nivel-pieza img {
+    display: block;
+    width: auto;
+    height: 118px;
   }
 </style>
